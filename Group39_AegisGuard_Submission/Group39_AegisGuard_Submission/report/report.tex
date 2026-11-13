@@ -1,0 +1,726 @@
+% =====================================================================
+%  Improving AegisGuard -- Phase 1 Report (IEEE conference format)
+%  Compile:  latexmk -pdf report.tex      (or pdflatex twice)
+%  Needs:    IEEEtran.cls (included in this folder; also built into Overleaf)
+%            figures/*.png (produced by the notebook)
+% =====================================================================
+\documentclass[conference,10pt]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{stfloats}
+\usepackage{balance}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{RGB}{31,78,121}
+\definecolor{codebg}{RGB}{246,247,249}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\lstset{basicstyle=\ttfamily\scriptsize,backgroundcolor=\color{codebg},frame=single,
+        rulecolor=\color{gray!40},breaklines=true,columns=fullflexible}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.1}
+
+% ---------------------------------------------------------------------
+\begin{document}
+
+% ============================ COVER PAGE (course requirement) ========
+\onecolumn
+\thispagestyle{empty}
+\begin{center}
+\vspace*{1.5cm}
+{\large National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad\par}
+\vspace{0.3cm}
+{\large Machine Learning --- Semester Project\par}
+\vspace{2.5cm}
+{\color{accent}\rule{\linewidth}{1pt}}\\[0.5cm]
+{\LARGE\bfseries Improving AegisGuard: Leakage-Free, Memory-Efficient and\\[4pt]
+Granularity-Aware Hybrid Intrusion Detection for Industrial IoT\par}
+\vspace{0.4cm}
+{\large Phase 1 Report --- Reproduction and Improvement of the Base Paper\par}
+{\color{accent}\rule{\linewidth}{1pt}}\\[1.6cm]
+\begin{tabular}{rl}
+\textbf{Base paper:} & M.\,M.\ Abou Elasaad, S.\,G.\ Sayed, M.\,M.\ El-Dakroury,\\
+ & ``AegisGuard: A Multi-Stage Hybrid Intrusion Detection System with\\
+ & Optimized Feature Selection for Industrial IoT Security,''\\
+ & \emph{Sensors}, vol.~25, no.~22, p.~6958, 2025.\\[0.8cm]
+\textbf{Group number:} & 39\\[0.3cm]
+\textbf{Group members:} & Talha Habib \quad (24I-0029)\\
+ & Abdul Ghafoor \quad (24I-0118)\\[0.3cm]
+\textbf{Course:} & Machine Learning\\[0.3cm]
+\textbf{Instructor:} & Ahmed Raza\\[0.3cm]
+\textbf{Submission date:} & November 2026\\
+\end{tabular}
+\vfill
+{\small Numbers marked ``ours'' were produced by the submitted notebook
+(\texttt{AegisGuard\_Laptop\_v6.ipynb}); numbers marked ``paper'' are quoted from the base paper.\par}
+\end{center}
+\newpage
+\twocolumn
+
+% ============================ TITLE ==================================
+\title{Improving AegisGuard: Leakage-Free, Memory-Efficient and Granularity-Aware Hybrid Intrusion Detection for Industrial IoT}
+
+\author{
+\IEEEauthorblockN{Talha Habib}
+\IEEEauthorblockA{\textit{Roll No.\ 24I-0029}\\
+FAST-NUCES, Islamabad, Pakistan}
+\and
+\IEEEauthorblockN{Abdul Ghafoor}
+\IEEEauthorblockA{\textit{Roll No.\ 24I-0118}\\
+FAST-NUCES, Islamabad, Pakistan}
+}
+
+\maketitle
+
+% ============================ ABSTRACT ===============================
+\begin{abstract}
+AegisGuard is a recently proposed intrusion detection system for Industrial IoT that chains
+multi-technique class balancing, a ``quantum-inspired'' trust-aware feature selection, an ensemble
+of five tree-based classifiers tuned with Optuna, and SHAP explanations, and reports about 99.7\%
+accuracy on CIC-IoT~2023. A close reading of the paper reveals several gaps: duplicate flows are not
+handled, the number of classes behind its results is not stated, the balancing pipeline is
+infeasible on commodity hardware, the ensemble combination, false-alarm metric and timing method are
+undefined, and no reproducibility details are given. We reimplement AegisGuard and improve it on each
+of these points. Exact duplicates (29\% of loaded rows) are removed before splitting to prevent
+train/test leakage; a label-granularity diagnostic shows that about 90\% of fine-label errors are
+DoS/DDoS confusions that per-flow features cannot separate, and selects a 28-class scheme on
+validation data; re-ordering the balancing stages keeps all four techniques of the paper while
+cutting balancing time from more than 20 hours to 22 seconds on a laptop; heavy-tailed features are
+log-scaled; and every unspecified component is defined and released with seeded code. On a
+held-out, leakage-free test set of 178{,}319 flows, the improved pipeline reaches 97.49\% accuracy
+(28 classes), 98.34\% (7 attack families) and 98.62\% (benign vs.\ attack) with a 54\% feature
+reduction, and classifies about 10{,}000 flows per second on a laptop CPU, about 20 times the
+throughput reported in the paper. We explain why our accuracy is lower than the paper's, and identify
+rare stealthy attacks and cross-dataset generalisation as the main open problems.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Intrusion detection, Industrial IoT, CIC-IoT 2023, class imbalance, feature selection, ensemble
+learning, data leakage, reproducibility, SHAP
+\end{IEEEkeywords}
+
+% ============================ I. INTRODUCTION ========================
+\section{Introduction}
+
+Industrial IoT (IIoT) networks connect sensors, controllers and gateways that were rarely designed
+with security in mind, and they are a frequent target of distributed denial-of-service (DDoS)
+floods, Mirai-style botnets, reconnaissance scans, spoofing and web attacks. A network intrusion
+detection system (NIDS) inspects summarised traffic flows and decides, for each flow, whether it is
+benign and, if not, which attack it belongs to.
+
+Three properties make the task hard. First, the data are \emph{extremely imbalanced}: in our sample
+the largest class is about 1{,}700 times larger than the smallest. Second, flow features are
+\emph{heavy-tailed} (rates, inter-arrival times, byte counts), which affects scaling and any
+variance-based reasoning. Third, several attack labels describe the \emph{same traffic pattern
+produced by a different number of attacking hosts} (DoS vs.\ DDoS), which cannot be separated from
+per-flow statistics alone.
+
+AegisGuard~\cite{aegisguard} addresses the first two problems with a five-stage pipeline and reports
+near-perfect accuracy. However, the paper leaves important parts of its method and evaluation
+unspecified, does not address the third problem at all, and requires a 128\,GB server. The goal of
+this work is therefore not only to reproduce AegisGuard but to \emph{improve} it where it is
+incomplete. Our contributions are:
+\begin{itemize}
+  \item a systematic analysis of the gaps and internal inconsistencies of the base paper
+        (Section~\ref{sec:gaps});
+  \item a \emph{leakage-free} evaluation protocol: duplicate removal before splitting, a strict
+        train/validation/test separation, and all design choices made on validation data;
+  \item a \emph{memory-efficient} balancing pipeline that keeps all four techniques of the paper and
+        runs in 22\,s instead of more than 20\,h, making the whole system run in about 25 minutes on
+        a laptop;
+  \item a \emph{granularity-aware} label scheme, selected by a diagnostic that explains why
+        fine-grained accuracy plateaus near 77\%, and evaluation at three granularities;
+  \item explicit definitions of the ensemble, the false-alarm metrics and the timing method, with
+        measured inference speed, per-class analysis and SHAP explanations;
+  \item seeded, version-pinned code released with the paper, and an honest comparison with the
+        original results.
+\end{itemize}
+
+The rest of the paper is organised as follows. Section~\ref{sec:base} summarises the base paper and
+Section~\ref{sec:gaps} the gaps we address. Section~\ref{sec:data} describes the dataset and
+Section~\ref{sec:method} our improved methodology. Sections~\ref{sec:setup} and~\ref{sec:results}
+give the setup and results, Section~\ref{sec:compare} compares them with the paper, and
+Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss and conclude.
+
+% ============================ II. BASE PAPER =========================
+\section{Summary of the Base Paper}\label{sec:base}
+
+AegisGuard~\cite{aegisguard} consists of five stages:
+
+\textit{1) Preprocessing:} cleaning, handling of missing and infinite values, Min--Max scaling and
+a stratified train/validation/test split.
+
+\textit{2) Class balancing:} a combination of SMOTE~\cite{smote}, SMOTE-ENN~\cite{enn},
+ADASYN~\cite{adasyn} and controlled under-sampling of the training data.
+
+\textit{3) Quantum-inspired feature selection:} each feature $j$ receives three normalised relevance
+scores -- ANOVA F-statistic ($F_j$), mutual information ($MI_j$) and Random-Forest importance
+($RF_j$) -- combined as a point in a 3-D space,
+\begin{equation}
+  Q_j=\sqrt{\tfrac{1}{3}\left(F_j^2+MI_j^2+RF_j^2\right)},
+  \label{eq:q}
+\end{equation}
+and multiplied by a trust-aware weight that penalises near-constant features and features with
+missing values:
+\begin{equation}
+  S_j = Q_j \, w^{\text{var}}_j \, w^{\text{miss}}_j ,
+  \label{eq:s}
+\end{equation}
+where $w^{\text{var}}_j=0.1$ if $\sigma_j^2\le10^{-5}$ (else 1) and $w^{\text{miss}}_j=0.8$ if the
+feature contains missing values (else 1). The highest-scoring features are retained.
+
+\textit{4) Ensemble learning:} Random Forest, Extra Trees, LightGBM~\cite{lightgbm},
+XGBoost~\cite{xgboost} and CatBoost~\cite{catboost} are trained and combined. The best model is
+selected with the composite score
+\begin{equation}
+  C = \text{Accuracy} - 2\cdot\text{FPR},
+  \label{eq:comp}
+\end{equation}
+and the two strongest models are tuned with Optuna~\cite{optuna}.
+
+\textit{5) Explainability:} SHAP~\cite{shap} values explain which features drive decisions.
+
+On CIC-IoT~2023 the abstract reports 99.6\% accuracy, a 0.31\% false-alarm rate, 54\% feature
+reduction and 0.42\,s inference time per sample; Table~4 of the paper reports 99.71\% accuracy,
+99.72\% precision, 99.70\% recall and 99.71\% F1, on a 14-core Xeon server with 128\,GB RAM.
+
+While reproducing the work we found the internal contradictions listed in
+Table~\ref{tab:inconsist}. We therefore compare against both the abstract and Table~4 values and do
+not treat any single number as ground truth.
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{Internal inconsistencies of the base paper}
+\label{tab:inconsist}
+\begin{tabularx}{\columnwidth}{@{}p{1.5cm}YY@{}}
+\toprule
+Item & Statement A & Statement B \\
+\midrule
+Datasets & Abstract: CIC-IoT~2023, TON-IoT, UNSW-NB15, Bot-IoT & Sec.~3.1: CIC-IoT2023, IoT-Intrusion, RT-IoT2022, X-IIoTID \\
+Accuracy & Abstract: 99.6\% & Table~4: 99.71\% \\
+False alarms & Abstract: 0.31\% & Tables~2/4: 0.0078 (unit unclear) \\
+Feature reduction & Abstract: 54\% & Table~2: 70.6\%; Sec.~3.3.3: $\geq$80\% \\
+Split & Sec.~3.2: 64/16/20 stratified & Sec.~4: 5-fold CV and 70/30 \\
+Inference & Abstract: 0.42\,s/sample & Table~4: $\approx$487 samples/s \\
+Classes & Not stated for the results & 34 labels exist in the data \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================ III. GAPS ==============================
+\section{Identified Gaps and Proposed Improvements}\label{sec:gaps}
+
+Beyond the contradictions in Table~\ref{tab:inconsist}, our analysis of the base paper identified
+ten gaps that affect the validity, cost or reproducibility of its results. Table~\ref{tab:improve}
+lists each gap, the improvement we implemented and where its effect is reported. Gaps G1--G10 are
+addressed in this phase; the two remaining open problems are discussed in
+Section~\ref{sec:discussion}.
+
+\begin{table*}[!t]
+\centering\footnotesize
+\caption{Gaps in the base paper and the improvements implemented in this work}
+\label{tab:improve}
+\begin{tabularx}{\textwidth}{@{}lp{4.4cm}YY@{}}
+\toprule
+\# & Gap in the base paper & Our improvement & Effect / evidence \\
+\midrule
+G1 & Duplicate flows not mentioned; identical rows can fall in both training and test sets & Exact duplicates removed \emph{before} splitting & 29.2\% of loaded rows were duplicates; test set is leakage-free (Sec.~\ref{sec:data}) \\
+G2 & Number of classes behind the reported results not stated & Label-granularity diagnostic; scheme selected on validation data; results at 28, 7 and 2 classes & Shows 90\% of fine errors are DoS/DDoS confusions (Table~\ref{tab:gran}) \\
+G3 & Balancing pipeline (SMOTE, SMOTE-ENN, ADASYN, under-sampling) needs a 128\,GB server & Re-ordered pipeline: cap first, ENN only on grown classes, bounded synthetic growth & 22\,s instead of more than 20\,h; runs on 32\,GB laptop (Sec.~\ref{sec:balancing}) \\
+G4 & Plain Min--Max scaling of heavy-tailed features & $\log(1+x)$ on 24 highly skewed features before scaling & Rate, IAT and size features keep their resolution \\
+G5 & How the five models are combined is not described & Soft voting with an exclusion rule; composite score on validation & Ensemble is the best model on test (Table~\ref{tab:results}) \\
+G6 & False-alarm rate reported without a definition & Macro FPR, benign false-alarm rate, attack detection rate and macro F1 all defined and reported & Exposes rare-class weakness hidden by weighted metrics \\
+G7 & Unclear split protocol; risk of tuning on the test set & Strict 64/16/20 protocol; test set used once, for the final report & All selection, tuning and auto-rules use validation only \\
+G8 & Optuna budget and search space not reported; full tuning too slow & Budgeted Optuna on top-2 models, subsampled trials, replace only if better & 15 trials / 10\,min per model; no regression possible \\
+G9 & Inference speed reported inconsistently, method unspecified & Batch and single-flow timing with a released script & 9{,}973 flows/s batch, 252\,ms single flow (Table~\ref{tab:infer}) \\
+G10 & No seeds, library versions or code & Seed 42 everywhere, pinned versions, released notebook and model bundle & Whole pipeline reproducible in about 25 minutes \\
+\midrule
+O1 & Evaluation only in-distribution (same capture for training and test) & Planned cross-dataset generalisation study & Phase~2 (Sec.~\ref{sec:discussion}) \\
+O2 & Rare stealthy attacks (web, brute force, scans) & Identified and quantified, not yet solved & Per-class F1 (Fig.~\ref{fig:f1}) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ============================ IV. DATASET ============================
+\section{Dataset}\label{sec:data}
+
+We use CIC-IoT~2023~\cite{ciciot} from the Canadian Institute for Cybersecurity in its
+\texttt{MERGED\_CSV} distribution: 63 CSV files with 39 numeric flow features and a \texttt{Label}
+column. The full dataset holds tens of millions of flows and 34 labels: \texttt{BENIGN} plus 33
+attacks in seven families (DDoS, DoS, Mirai, Recon, Spoofing, Brute-force and Web). The archive is
+read file by file in streaming mode and never extracted, because only 8\,GB of disk space was free.
+
+Because of laptop limits we load the first 20{,}000 rows of each file (``fast'' mode,
+1{,}260{,}000 rows). After removing 368{,}380 exact duplicates (29.24\%) and dropping
+\texttt{UPLOADING\_ATTACK} (26 rows, too few for a three-way split), the natural sample contains
+\textbf{891{,}594 rows, 39 features and 33 labels} (0.20\,GB in memory). Fig.~\ref{fig:classdist}
+shows the class distribution: the largest class (\texttt{DDOS-ICMP\_FLOOD}, 104{,}505 rows) is
+1{,}686$\times$ larger than the smallest (\texttt{RECON-PINGSWEEP}, 62 rows).
+
+The notebook also implements an ``enriched'' mode that streams every row once, keeps a 3\% uniformly
+random sample and stores up to 20{,}000 extra real rows per class for training. The results in this
+paper use the faster first-$N$-rows mode, which is not a uniformly random sample
+(Section~\ref{sec:discussion}).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/class_distribution.png}
+\caption{Class distribution of the de-duplicated natural sample (log scale, 33 labels).}
+\label{fig:classdist}
+\end{figure*}
+
+% ============================ IV. METHODOLOGY ========================
+\section{Improved Methodology}\label{sec:method}
+
+Fig.~\ref{fig:workflow} gives an overview of our improved pipeline; the gap each step addresses (Table~\ref{tab:improve}) is noted in the corresponding subsection.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.32cm,
+  box/.style={draw=accent,rounded corners=3pt,fill=accent!7,align=center,
+              font=\footnotesize,minimum height=1.05cm,text width=2.1cm},
+  arr/.style={-{Stealth[length=2mm]},thick,accent}]
+\node[box] (a) {Stream ZIP\\de-duplicate\\(891{,}594 rows)};
+\node[box,right=of a] (b) {Split 64/16/20\\median impute\\log1p + Min--Max};
+\node[box,right=of b] (c) {Label scheme\\diagnostic\\(33\,$\to$\,28 classes)};
+\node[box,right=of c] (d) {Balancing\\cap $\to$ SMOTE $\to$\\ENN $\to$ ADASYN};
+\node[box,right=of d] (e) {Q-score\\feature selection\\(39\,$\to$\,18)};
+\node[box,right=of e] (f) {RF, ET, LightGBM,\\XGBoost, CatBoost};
+\node[box,right=of f] (g) {Soft-voting\\ensemble +\\Optuna (top~2)};
+\node[box,right=of g] (h) {Test evaluation,\\SHAP, timing};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+\draw[arr] (e)--(f); \draw[arr] (f)--(g); \draw[arr] (g)--(h);
+\end{tikzpicture}}
+\caption{Workflow of the improved AegisGuard pipeline. Only the training split is balanced; the
+validation split drives every design choice; the test split is used once, for the final report.}
+\label{fig:workflow}
+\end{figure*}
+
+\subsection{Preprocessing}
+Labels are stripped and upper-cased, features are cast to \texttt{float32} and $\pm\infty$ is
+replaced with NaN. Exact duplicates are removed \emph{before} splitting so that an identical row
+cannot appear in both training and test data (G1). The data are split 64/16/20 (stratified) into
+570{,}620 training, 142{,}655 validation and 178{,}319 test rows, following Sec.~3.2 of the paper;
+the test set keeps the natural class distribution, is never resampled and is used only once (G7). Missing values are imputed
+with the training median, and Min--Max scaling is fitted on training rows only. As a documented
+deviation, $\log(1+x)$ is first applied to the 24 non-negative features whose training skewness
+exceeds 3 (e.g.\ \texttt{Rate}, \texttt{IAT}, \texttt{Tot size}); plain Min--Max squashed these
+heavy-tailed features into a tiny range (G4).
+
+\subsection{Label Granularity Diagnostic}\label{sec:granularity}
+The paper does not state how many classes its results use, and our first fine-label model plateaued
+near 77\% regardless of tuning. To locate the errors, one Random Forest (80 trees) is trained on the
+33 fine labels and its validation predictions are mapped to six coarser schemes
+(Table~\ref{tab:gran}).
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{One fine-label model scored at six label granularities (validation set)}
+\label{tab:gran}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Scheme & Classes & Acc.\ (\%) & Macro F1 (\%) \\
+\midrule
+\texttt{fine} (original) & 33 & 77.39 & 58.65 \\
+\texttt{flood\_merged} & 28 & \textbf{97.77} & 63.26 \\
+\texttt{custom23} & 23 & 77.53 & 58.80 \\
+\texttt{category8} (dataset families) & 8 & 84.10 & 63.58 \\
+\texttt{category7} (DoS$+$DDoS) & 7 & 98.61 & 66.55 \\
+\texttt{binary} & 2 & 98.78 & 91.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three most frequent error pairs are:
+\begin{itemize}
+  \item \texttt{DOS-TCP\_FLOOD} $\to$ \texttt{DDOS-TCP\_FLOOD} (16.5\%);
+  \item \texttt{DDOS-SYN\_FLOOD} $\to$ \newline \texttt{DDOS-SYNONYMOUSIP\_FLOOD} (16.5\%);
+  \item \texttt{DOS-UDP\_FLOOD} $\to$ \texttt{DDOS-UDP\_FLOOD} (15.9\%).
+\end{itemize}
+In total, about 90\% of fine-label
+errors are DoS/DDoS confusions of the same flood technique. DoS and DDoS differ only in the number of
+attacking hosts, and source address is not among the 39 features, so these labels are not separable
+per flow. Merging only these pairs (\texttt{flood\_merged}) raises accuracy by 20 points while keeping
+28 classes. The notebook selects the finest scheme whose \emph{validation} accuracy reaches 90\%,
+which is \texttt{flood\_merged}; the test set plays no part in this choice (G2).
+
+\subsection{Class Balancing}\label{sec:balancing}
+Running SMOTE and SMOTE-ENN over every row took more than 1{,}200 minutes in an earlier version. We
+keep all four techniques but order them so the expensive steps touch only small classes (G3):
+(i) cap every class at 40{,}000 rows by random under-sampling;
+(ii) SMOTE grows each minority class half-way to a floor of 4{,}000 rows, never beyond $5\times$ its
+real size;
+(iii) Edited Nearest Neighbours removes noisy rows, but only within the grown classes and never more
+than half of a class;
+(iv) ADASYN grows the classes the rest of the way, with SMOTE topping up any shortfall;
+(v) a final cap at 40{,}000.
+Training rows go from 570{,}620 to 358{,}571 and the imbalance ratio from 2{,}987$\times$ to
+200$\times$ in 22\,s; ENN removed 4{,}878 rows. The smallest classes become up to 80\% synthetic,
+which we flag as a limitation.
+
+\subsection{Quantum-Inspired Feature Selection}\label{sec:fs}
+Eqs.~\eqref{eq:q}--\eqref{eq:s} are implemented exactly on a 100{,}000-row stratified subsample of
+the balanced training set, and the top 46\% of features are kept to match the paper's 54\%
+reduction. This gives \textbf{18 of 39 features (53.8\% reduction)}; Fig.~\ref{fig:fs} shows the
+scores. Two deviations are documented. First, \texttt{IAT} received a trust weight of 0.1 and was
+forced into the selected set because domain knowledge and model importance indicate it is useful.
+Second, an auto-relax rule would add features back if selection cost more than one point of
+validation accuracy; it was not triggered (39 features: 97.57\%, 18 features: 96.98\%).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/feature_scores.png}
+\caption{Trust-weighted Q-scores of the 39 features (green = selected). Seventeen features are chosen
+by the score and \texttt{IAT} is added manually.}
+\label{fig:fs}
+\end{figure*}
+
+\subsection{Models, Ensemble and Tuning}
+Random Forest and Extra Trees use 200 trees, \texttt{max\_features}$=\sqrt{d}$ and at most
+150{,}000 bootstrap rows per tree. LightGBM (up to 600 trees, learning rate 0.06, 63 leaves),
+XGBoost (up to 600 trees, learning rate 0.08, depth 8, CUDA \texttt{hist}) and CatBoost
+(400 iterations, depth 7, learning rate 0.12, GPU) use early stopping on the validation set.
+
+The paper does not say how the five models are combined (G5). We use \emph{soft voting}, i.e.\ the mean
+of predicted class probabilities, excluding any model more than three points below the best
+validation accuracy (none was excluded). The final model is chosen by Eq.~\eqref{eq:comp} on the
+validation set, with FPR averaged over classes.
+
+Optuna (TPE sampler, seed 42) tunes the two best models (G8) by validation composite score with at most
+15 trials or 10 minutes per model, each trial trained on a 60{,}000-row stratified subsample. The
+best parameters are refitted on the full balanced set and replace the original model only if the
+validation composite improves.
+
+\subsection{Explainability}
+SHAP \texttt{TreeExplainer} is applied to the tuned LightGBM model on 1{,}000 stratified test rows,
+and the mean $|$SHAP$|$ value per feature gives a global ranking.
+
+% ============================ V. SETUP ===============================
+\section{Experimental Setup}\label{sec:setup}
+
+Table~\ref{tab:setup} lists the hardware, software and main settings.
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{Hardware, software and main settings}
+\label{tab:setup}
+\begin{tabularx}{\columnwidth}{@{}p{1.45cm}Y@{}}
+\toprule
+Hardware & Dell Precision 7550, 32\,GB RAM, NVIDIA Quadro T2000 (4\,GB), Windows \\
+Software & Python 3.11.9; scikit-learn 1.9.1~\cite{sklearn}, imbalanced-learn 0.14.2~\cite{imblearn},
+           LightGBM 4.7.0, XGBoost 2.1.1, CatBoost 1.2.10, Optuna 5.0.0, SHAP \\
+Seed & 42 for Python, NumPy, splits, samplers, models and Optuna \\
+Data & 891{,}594 rows, 39 features, 28 classes (\texttt{flood\_merged}) \\
+Split & Stratified 64/16/20 (train/validation/test) \\
+Balancing & cap 40k; floor 4k; $\leq5\times$ growth; SMOTE$\to$ENN$\to$ADASYN$\to$cap \\
+Features & 18 of 39 (Q-score top 46\% $+$ \texttt{IAT}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Metrics:} we report accuracy; precision, recall and F1 weighted by class support; macro F1,
+which weights all classes equally and exposes rare-class performance; and three false-alarm related
+measures. For class $k$, $\text{FPR}_k=\text{FP}_k/(\text{FP}_k+\text{TN}_k)$, and \emph{macro FPR}
+is their mean. The \emph{benign false-alarm rate} (FAR) is the fraction of benign test flows predicted
+as any attack, and the \emph{attack detection rate} is the fraction of attack flows not predicted as
+benign.
+
+\textit{Reproducibility:} seeds are fixed everywhere, but GPU training of XGBoost and CatBoost is not
+bit-for-bit deterministic, so reruns may differ in the fourth decimal.
+
+% ============================ VI. RESULTS ============================
+\section{Results}\label{sec:results}
+
+\subsection{Individual Models and the Ensemble}
+Table~\ref{tab:results} reports the held-out test set after tuning. All five models lie within
+0.3 points of each other; the soft-voting ensemble is best in accuracy, weighted F1, macro FPR and
+composite score, and was also selected on validation. Training took 14\,s (RF), 11\,s (ET), 47\,s
+(LightGBM), 92\,s (XGBoost) and 73\,s (CatBoost); model files range from 6\,MB (XGBoost) to 112\,MB
+(Extra Trees). The full pipeline, including Optuna, runs in about 25 minutes.
+
+\begin{table*}[!t]
+\centering\footnotesize
+\caption{Test-set results (178{,}319 flows, natural distribution, 28 classes) after tuning. All values in \%.}
+\label{tab:results}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Model & Accuracy & Precision & Recall & F1 & Macro F1 & Macro FPR & Benign FAR & Attack det. \\
+\midrule
+Random Forest & 97.37 & 97.21 & 97.37 & 97.20 & 61.43 & 0.097 & 9.78 & 98.87 \\
+Extra Trees   & 97.19 & 97.07 & 97.19 & 97.02 & 60.55 & 0.103 & 10.29 & 98.71 \\
+LightGBM (tuned) & 97.45 & 97.25 & 97.45 & 97.26 & 62.04 & 0.094 & 9.10 & \textbf{98.89} \\
+XGBoost       & 97.44 & 97.27 & 97.44 & 97.25 & \textbf{62.23} & 0.094 & 9.34 & 98.88 \\
+CatBoost      & 97.44 & 97.28 & 97.44 & 97.25 & 61.83 & 0.094 & \textbf{8.64} & 98.84 \\
+\textbf{Ensemble (soft vote)} & \textbf{97.49} & \textbf{97.34} & \textbf{97.49} & \textbf{97.30} & 62.18 & \textbf{0.093} & 8.69 & 98.87 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Effect of Tuning}
+Tuning LightGBM raised its validation composite from 0.9724 to 0.9725 (15 trials, 7.3\,min); the
+tuned XGBoost (13 trials) did not beat the default and was discarded. The ensemble's test accuracy
+stayed at 97.49\% while its benign FAR fell slightly from 8.79\% to 8.69\%. The negligible effect
+suggests the remaining errors are a property of the data rather than of the hyper-parameters.
+
+\subsection{Per-Class Behaviour}
+Fig.~\ref{fig:cm} shows the row-normalised confusion matrix and Fig.~\ref{fig:f1} the per-class F1.
+Floods, fragmentation attacks and Mirai variants all reach F1 $>0.98$. The weak classes are the rare,
+stealthy ones: \texttt{BROWSERHIJACKING} and \texttt{RECON-PINGSWEEP} (F1 = 0.00), the web attacks
+(0.06--0.08), \texttt{DICTIONARYBRUTEFORCE} (0.10), \texttt{RECON-OSSCAN} (0.13) and
+\texttt{RECON-PORTSCAN} (0.27). Most of their flows are predicted as \texttt{BENIGN}, which is also
+why benign precision is only 0.73: these attacks look like normal traffic at the flow level. This
+explains the gap between weighted F1 (97.3\%) and macro F1 (62.2\%).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/confusion_matrix_final.png}
+\caption{Row-normalised confusion matrix of the final soft-voting ensemble on the test set
+(28 classes).}
+\label{fig:cm}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/per_class_f1.png}
+\caption{Per-class F1 on the test set (green $\geq0.9$, orange $\geq0.7$, red $<0.7$).}
+\label{fig:f1}
+\end{figure*}
+
+\subsection{Coarser Granularities}
+Mapping the same test predictions to coarser schemes gives \textbf{98.34\%} accuracy for the seven
+attack families and \textbf{98.62\%} for benign vs.\ attack (macro F1 90.30\%), which is what an
+operator who only needs to know \emph{whether} and \emph{which family} would observe.
+
+\subsection{Inference Time}
+Prediction speed was measured after training with \texttt{inference\_timing.py} on the same laptop
+(CPU prediction). The script reloads the saved models, applies the saved preprocessing to 10{,}000
+real flows and records the best of three runs (Table~\ref{tab:infer}); it also sends 200 flows to the
+ensemble one at a time, as a real-time sensor would.
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{Inference speed on the laptop CPU (10{,}000 flows, 18 features, best of 3 runs)}
+\label{tab:infer}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Model & Samples/s & ms/sample \\
+\midrule
+Random Forest & 68{,}780 & 0.0145 \\
+Extra Trees & 67{,}657 & 0.0148 \\
+LightGBM (tuned) & 23{,}544 & 0.0425 \\
+XGBoost & 50{,}423 & 0.0198 \\
+CatBoost & 640{,}393 & 0.0016 \\
+\textbf{Ensemble (soft vote)} & \textbf{9{,}973} & \textbf{0.1003} \\
+\midrule
+Ensemble, one flow per call & -- & 252.04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In batches, the five-model ensemble classifies about 10{,}000 flows per second, roughly
+20$\times$ the paper's $\approx$487 samples/s. One flow at a time it needs 252\,ms, below the paper's
+0.42\,s. Almost all of that is fixed per-call overhead (Python and the thread pools that Random Forest
+and Extra Trees start on every call), since the same work costs 0.1\,ms per flow when batched; a
+deployed sensor should therefore classify flows in small batches. CatBoost is fastest because its
+symmetric (oblivious) trees evaluate very quickly.
+
+\subsection{Explainability}
+The SHAP ranking (Fig.~\ref{fig:shap}) is led by \texttt{Number}, \texttt{Tot sum}, \texttt{TCP},
+\texttt{Tot size}, \texttt{UDP}, \texttt{syn\_count}, \texttt{Header\_Length} and
+\texttt{psh\_flag\_number}: protocol indicators and packet-size statistics, consistent with the
+dominant classes being volumetric floods.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/shap_importance.png}
+\caption{Mean $|$SHAP$|$ value per selected feature (tuned LightGBM, 1{,}000 test rows).}
+\label{fig:shap}
+\end{figure}
+
+% ============================ VII. COMPARISON ========================
+\section{Comparison with the Original Paper}\label{sec:compare}
+
+Table~\ref{tab:compare} sets our results beside both sets of figures reported by the paper.
+
+\begin{table*}[!t]
+\centering\footnotesize
+\caption{Our results vs.\ the base paper on CIC-IoT~2023. ``Gap'' is ours minus the paper's abstract value, in percentage points.}
+\label{tab:compare}
+\begin{tabularx}{\textwidth}{@{}lrrrrY@{}}
+\toprule
+Metric & Paper (abstract) & Paper (Table 4) & Ours & Gap & Main reason for difference \\
+\midrule
+Accuracy (\%) & 99.6 & 99.71 & 97.49 & $-2.11$ & 28 classes including rare stealthy attacks; de-duplicated test set \\
+Precision, weighted (\%) & -- & 99.72 & 97.34 & -- & Benign class absorbs rare attacks (benign precision 0.73) \\
+Recall, weighted (\%) & -- & 99.70 & 97.49 & -- & Equal to accuracy for weighted recall \\
+F1, weighted (\%) & -- & 99.71 & 97.30 & -- & As above \\
+False-alarm rate (\%) & 0.31 & 0.0078 & 8.69 benign / 0.093 macro & -- & Paper does not define its FAR; two definitions give very different numbers \\
+Feature reduction (\%) & 54 & 70.6 & 53.85 & $-0.15$ & Same top-46\% rule \\
+Inference, batch & -- & $\approx$487/s & 9{,}973/s & -- & Laptop CPU, five-model ensemble (Table~\ref{tab:infer}) \\
+Inference, one flow & 0.42\,s & -- & 0.252\,s & -- & Mostly fixed per-call overhead \\
+Accuracy, binary (\%) & -- & -- & 98.62 & -- & Our additional coarser evaluation \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Our accuracy is about 2.1 points below the paper. We attribute the gap to the following factors,
+roughly in order of importance:
+
+\textit{1) Task definition:} the paper does not state the number of classes behind its CIC-IoT
+results. Our main result uses 28 classes, nine of which have fewer than 1{,}000 test flows. Evaluated
+as binary, our accuracy is 98.62\%, much closer to the paper.
+
+\textit{2) De-duplication:} 29\% of our loaded rows were exact duplicates. Without removing them,
+identical rows can sit in both training and test sets and inflate accuracy; the paper does not
+mention de-duplication.
+
+\textit{3) Data volume and sampling:} we use 891{,}594 rows from the start of each file, whereas the
+paper ran on a 128\,GB server, presumably on far more data.
+
+\textit{4) Balancing and tuning budget:} our caps (40{,}000 per class, $\leq5\times$ synthetic
+growth), ENN restricted to grown classes and 15 Optuna trials on two models differ from the paper's
+unreported settings.
+
+\textit{5) False-alarm definition:} the 0.31\% figure cannot be matched without a definition. Our
+macro FPR (0.093\%) is lower than the paper's figure, whereas the benign FAR (8.69\%) is far higher,
+driven by benign flows predicted as \texttt{VULNERABILITYSCAN} and by rare attacks predicted as
+benign.
+
+Speed is not a gap: our ensemble is faster than the paper's reported figures both per flow
+(0.25\,s vs.\ 0.42\,s) and in batch (9{,}973 vs.\ $\approx$487 samples/s), although hardware and
+timing methods differ and the paper does not describe its method.
+
+% ============================ VIII. DISCUSSION =======================
+\section{Discussion}\label{sec:discussion}
+
+\textit{What worked:} the full pipeline runs end to end on a laptop in about 25 minutes without
+extracting the 2\,GB+ archive. Re-ordering the balancing stages kept all four techniques while
+cutting run time from over 20 hours to 22 seconds. The Q-score selection reproduced the paper's
+54\% reduction at a cost of only 0.6 points of validation accuracy, and the ensemble classifies about
+10{,}000 flows per second on a CPU.
+
+\textit{What did not work:} (i) the 33 original labels cannot be learned beyond about 77\% because DoS
+and DDoS of the same flood are indistinguishable per flow; (ii) rare, low-volume attacks (web
+attacks, brute force, ping sweep, OS and port scans) remain largely undetected even after balancing,
+because up to 80\% of their training rows are synthetic and oversampling cannot add information the
+features do not contain; (iii) the variance-based trust weight still penalised \texttt{IAT} after log
+scaling, so it was kept manually; (iv) Optuna added almost nothing.
+
+\textit{Challenges:} memory (SMOTE on hundreds of thousands of rows), limited disk space, GPU
+fallbacks for XGBoost and CatBoost, and the paper's internal inconsistencies, which forced us to make
+and document several design decisions it leaves open.
+
+\textit{Limitations:} results come from the first 20{,}000 rows of each file rather than a uniformly
+random sample, and from a single seed without repeated runs or confidence intervals. The label scheme
+is chosen by a data-driven rule, so the 33 original labels are evaluated only through the validation
+diagnostic (Table~\ref{tab:gran}). Inference time was measured on one laptop only, and memory use at
+prediction time was not measured. Finally, only CIC-IoT~2023 was used, with training and test data
+from the same capture.
+
+\textit{Phase~2 direction:} the last limitation is also the main gap of the original paper, which
+evaluates AegisGuard only in-distribution. Our planned Phase~2 contribution is a
+\emph{cross-dataset generalisation study}: align the flow features shared by CIC-IoT~2023 and a second
+IoT dataset (e.g.\ TON-IoT or UNSW-NB15), train on one and test on the other in both directions,
+measure the drop against the baseline reported here, analyse which attack families transfer, and test
+whether fine-tuning on 10\% of target-domain data recovers performance. A secondary direction is a
+lightweight edge configuration with fewer models and features, with measured latency and memory.
+
+% ============================ IX. CONCLUSION =========================
+\section{Conclusion}\label{sec:conclusion}
+
+We reproduced AegisGuard and improved it on ten points where the original paper is incomplete,
+resulting in a leakage-free, memory-efficient and granularity-aware pipeline that runs in about
+25 minutes on a laptop instead of requiring a 128\,GB server. On a de-duplicated, held-out
+CIC-IoT~2023 test set it reaches 97.49\% accuracy on 28 classes, 98.34\% on seven attack families and
+98.62\% on benign-vs-attack detection, with about 20 times the inference throughput reported in the
+paper. Our accuracy is lower than the paper's mainly because our evaluation is stricter and fully
+specified. The analysis also exposes two facts hidden by the paper's near-perfect numbers: the
+DoS/DDoS label split is not learnable from flow features, and rare stealthy attacks are mostly
+missed even with aggressive balancing. Cross-dataset generalisation, the main remaining gap, is the
+focus of Phase~2.
+
+% ============================ REFERENCES =============================
+\balance
+\begin{thebibliography}{99}
+\bibitem{aegisguard} M.\,M.\ Abou Elasaad, S.\,G.\ Sayed, and M.\,M.\ El-Dakroury, ``AegisGuard: A
+  multi-stage hybrid intrusion detection system with optimized feature selection for Industrial IoT
+  security,'' \emph{Sensors}, vol.~25, no.~22, Art.~no.~6958, 2025, doi: 10.3390/s25226958.
+\bibitem{ciciot} E.\,C.\,P.\ Neto, S.\ Dadkhah, R.\ Ferreira, A.\ Zohourian, R.\ Lu, and
+  A.\,A.\ Ghorbani, ``CICIoT2023: A real-time dataset and benchmark for large-scale attacks in IoT
+  environment,'' \emph{Sensors}, vol.~23, no.~13, Art.~no.~5941, 2023.
+\bibitem{smote} N.\,V.\ Chawla, K.\,W.\ Bowyer, L.\,O.\ Hall, and W.\,P.\ Kegelmeyer, ``SMOTE:
+  Synthetic minority over-sampling technique,'' \emph{J.\ Artif.\ Intell.\ Res.}, vol.~16,
+  pp.~321--357, 2002.
+\bibitem{adasyn} H.\ He, Y.\ Bai, E.\,A.\ Garcia, and S.\ Li, ``ADASYN: Adaptive synthetic sampling
+  approach for imbalanced learning,'' in \emph{Proc.\ IEEE IJCNN}, 2008, pp.~1322--1328.
+\bibitem{enn} D.\,L.\ Wilson, ``Asymptotic properties of nearest neighbor rules using edited data,''
+  \emph{IEEE Trans.\ Syst., Man, Cybern.}, vol.~SMC-2, no.~3, pp.~408--421, 1972.
+\bibitem{lightgbm} G.\ Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision
+  tree,'' in \emph{Proc.\ NeurIPS}, 2017, pp.~3146--3154.
+\bibitem{xgboost} T.\ Chen and C.\ Guestrin, ``XGBoost: A scalable tree boosting system,'' in
+  \emph{Proc.\ 22nd ACM SIGKDD}, 2016, pp.~785--794.
+\bibitem{catboost} L.\ Prokhorenkova, G.\ Gusev, A.\ Vorobev, A.\,V.\ Dorogush, and A.\ Gulin,
+  ``CatBoost: Unbiased boosting with categorical features,'' in \emph{Proc.\ NeurIPS}, 2018.
+\bibitem{optuna} T.\ Akiba, S.\ Sano, T.\ Yanase, T.\ Ohta, and M.\ Koyama, ``Optuna: A
+  next-generation hyperparameter optimization framework,'' in \emph{Proc.\ 25th ACM SIGKDD}, 2019,
+  pp.~2623--2631.
+\bibitem{shap} S.\,M.\ Lundberg and S.-I.\ Lee, ``A unified approach to interpreting model
+  predictions,'' in \emph{Proc.\ NeurIPS}, 2017, pp.~4765--4774.
+\bibitem{sklearn} F.\ Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,''
+  \emph{J.\ Mach.\ Learn.\ Res.}, vol.~12, pp.~2825--2830, 2011.
+\bibitem{imblearn} G.\ Lema\^{i}tre, F.\ Nogueira, and C.\,K.\ Aridas, ``Imbalanced-learn: A Python
+  toolbox to tackle the curse of imbalanced datasets in machine learning,'' \emph{J.\ Mach.\ Learn.\
+  Res.}, vol.~18, no.~17, pp.~1--5, 2017.
+\end{thebibliography}
+
+% ============================ APPENDIX ===============================
+\onecolumn
+\appendices
+\section{Mapping to the Project Improvement Guide}
+
+\begin{table}[h]
+\centering\small
+\caption{Status of each problem listed in the project improvement guide}
+\label{tab:gaps}
+\begin{tabularx}{\textwidth}{@{}lp{4.2cm}Yl@{}}
+\toprule
+\# & Problem & What we did & Status \\
+\midrule
+1 & Missing seeds, versions, class handling & Seed 42 everywhere; versions printed by the notebook and pinned in \texttt{requirements.txt}; label scheme chosen by a documented validation rule & Done \\
+2 & Balancing pipeline too heavy for RAM & All four techniques kept; cap first, ENN only on grown classes; 22\,s instead of more than 20\,h; training split only & Done \\
+3 & Q-score formula & Eqs.~\eqref{eq:q}--\eqref{eq:s} implemented exactly; 53.8\% reduction & Done (\texttt{IAT} forced) \\
+4 & Ensemble method unclear & Soft voting; composite score of Eq.~\eqref{eq:comp} for selection & Done \\
+5 & Optuna too slow & Top-2 models, 15 trials or 10\,min, subsampled trials, replace only if better & Done \\
+6 & Inference time comparison & Measured with \texttt{inference\_timing.py} (Table~\ref{tab:infer}) & Done \\
+7 & Cross-dataset generalisation & Planned (Section~\ref{sec:discussion}) & Phase~2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reproducing the Results}
+\begin{lstlisting}
+pip install -r requirements.txt
+# place MERGED_CSV.zip in <BASE_DIR>/data/ (do not extract) and set BASE_DIR in Cell 1 of the notebook
+jupyter notebook AegisGuard_Laptop_v6.ipynb            # Kernel > Restart & Run All (about 25 min)
+python inference_timing.py --base_dir "<BASE_DIR>"       # inference speed
+# results: <BASE_DIR>/outputs/*.csv, *.png     models: <BASE_DIR>/models/*.pkl, aegisguard_bundle.pkl
+\end{lstlisting}
+Settings used for this report: \texttt{LOAD\_MODE='fast'}, \texttt{ROWS\_PER\_FILE=20000},
+\texttt{LABEL\_SCHEME='auto'}, \texttt{TARGET\_ACC=0.90}, \texttt{RANDOM\_STATE=42}. Full instructions are
+given in \texttt{README.md}.
+
+\end{document}

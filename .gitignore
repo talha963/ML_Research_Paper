@@ -1,0 +1,22 @@
+# Local Python environments
+/aegis_env/
+/.venv/
+/venv/
+
+# Downloaded data and generated model artifacts
+/data/
+/models/
+
+# Notebook runtime files
+**/.ipynb_checkpoints/
+**/__pycache__/
+/notebook/catboost_info/
+
+# Local duplicate/workspace files; canonical project files are in the submission folder
+/notebook/
+/requirements.txt
+/report.pdf
+/Group39_AegisGuard_Submission.zip
+/check_zip.py
+/peek_data.py
+/test_gpu.py

@@ -1,0 +1,7 @@
+Metric,Paper (%),Ours (%),Gap (pp)
+Accuracy,99.6,97.49,-2.11
+Precision (weighted),99.5,97.34,-2.16
+Recall (weighted),99.6,97.49,-2.11
+F1-score (weighted),99.6,97.3,-2.3
+False alarm rate (benign),0.31,8.69,8.38
+Feature reduction,54.0,53.85,-0.15

@@ -1,0 +1,37 @@
+Model: Ensemble (soft vote)
+Scheme: flood_merged
+
+                         precision    recall  f1-score   support
+
+       BACKDOOR_MALWARE     0.3333    0.0476    0.0833        21
+                 BENIGN     0.7341    0.9121    0.8135      5879
+       BROWSERHIJACKING     0.0000    0.0000    0.0000        35
+       COMMANDINJECTION     0.1429    0.0385    0.0606        26
+ DDOS-ACK_FRAGMENTATION     0.9915    0.9825    0.9870      1543
+        DDOS-ICMP_FLOOD     0.9981    0.9981    0.9981     20901
+DDOS-ICMP_FRAGMENTATION     0.9761    0.9826    0.9793      2408
+      DDOS-PSHACK_FLOOD     0.9997    0.9953    0.9975     15463
+       DDOS-RSTFINFLOOD     0.9999    0.9989    0.9994     13796
+         DDOS-SLOWLORIS     0.5233    0.8487    0.6474       119
+ DDOS-UDP_FRAGMENTATION     0.9856    0.9876    0.9866      1527
+   DICTIONARYBRUTEFORCE     0.2500    0.0615    0.0988        65
+           DNS_SPOOFING     0.7053    0.3856    0.4986       931
+             HTTP_FLOOD     0.8704    0.9718    0.9183       532
+     MIRAI-GREETH_FLOOD     0.9970    0.9910    0.9940      5315
+      MIRAI-GREIP_FLOOD     0.9921    0.9955    0.9938      4026
+         MIRAI-UDPPLAIN     0.9905    0.9970    0.9938      4720
+       MITM-ARPSPOOFING     0.7361    0.6470    0.6887      1578
+    RECON-HOSTDISCOVERY     0.6436    0.5379    0.5860       725
+           RECON-OSSCAN     0.3750    0.0803    0.1323       523
+        RECON-PINGSWEEP     0.0000    0.0000    0.0000        12
+         RECON-PORTSCAN     0.4141    0.1929    0.2632       425
+           SQLINJECTION     1.0000    0.0400    0.0769        25
+              SYN_FLOOD     0.9992    0.9960    0.9976     37337
+              TCP_FLOOD     0.9948    0.9980    0.9964     25523
+              UDP_FLOOD     0.9981    0.9971    0.9976     32841
+      VULNERABILITYSCAN     0.5428    0.5740    0.5580      2000
+                    XSS     0.1667    0.0435    0.0690        23
+
+               accuracy                         0.9749    178319
+              macro avg     0.6914    0.6179    0.6220    178319
+           weighted avg     0.9735    0.9749    0.9730    178319

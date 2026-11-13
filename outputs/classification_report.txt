@@ -1,0 +1,41 @@
+Model: Ensemble (soft vote)
+
+                         precision    recall  f1-score   support
+
+       BACKDOOR_MALWARE     0.0000    0.0000    0.0000        11
+                 BENIGN     0.7297    0.8955    0.8041      2957
+       BROWSERHIJACKING     0.0000    0.0000    0.0000        18
+       COMMANDINJECTION     0.0000    0.0000    0.0000        15
+ DDOS-ACK_FRAGMENTATION     0.9832    0.9832    0.9832       776
+        DDOS-HTTP_FLOOD     0.6486    0.6667    0.6575        72
+        DDOS-ICMP_FLOOD     0.9995    0.9988    0.9991     19328
+DDOS-ICMP_FRAGMENTATION     0.9800    0.9792    0.9796      1203
+      DDOS-PSHACK_FLOOD     0.9996    0.9968    0.9982     10964
+       DDOS-RSTFINFLOOD     1.0000    0.9987    0.9994     10839
+         DDOS-SLOWLORIS     0.4653    0.8545    0.6026        55
+DDOS-SYNONYMOUSIP_FLOOD     0.4571    0.6906    0.5501      9582
+         DDOS-SYN_FLOOD     0.5270    0.2146    0.3050     10881
+         DDOS-TCP_FLOOD     0.8016    0.5004    0.6161     12063
+         DDOS-UDP_FLOOD     0.7817    0.7659    0.7737     14484
+ DDOS-UDP_FRAGMENTATION     0.9892    0.9852    0.9872       743
+   DICTIONARYBRUTEFORCE     0.2000    0.0882    0.1224        34
+           DNS_SPOOFING     0.6612    0.4356    0.5252       466
+         DOS-HTTP_FLOOD     0.7752    0.8535    0.8125       198
+          DOS-SYN_FLOOD     0.3868    0.4943    0.4340      5446
+          DOS-TCP_FLOOD     0.4825    0.7925    0.5998      7132
+          DOS-UDP_FLOOD     0.6298    0.6489    0.6392      8912
+     MIRAI-GREETH_FLOOD     0.9944    0.9918    0.9931      2692
+      MIRAI-GREIP_FLOOD     0.9936    0.9946    0.9941      2031
+         MIRAI-UDPPLAIN     0.9884    0.9954    0.9919      2387
+       MITM-ARPSPOOFING     0.7442    0.6176    0.6750       829
+    RECON-HOSTDISCOVERY     0.6227    0.5577    0.5884       364
+           RECON-OSSCAN     0.3235    0.0827    0.1317       266
+        RECON-PINGSWEEP     0.0000    0.0000    0.0000         6
+         RECON-PORTSCAN     0.4643    0.1797    0.2591       217
+           SQLINJECTION     0.0000    0.0000    0.0000        11
+      VULNERABILITYSCAN     0.5112    0.5457    0.5279      1006
+                    XSS     0.0000    0.0000    0.0000        10
+
+               accuracy                         0.7575    125998
+              macro avg     0.5800    0.5700    0.5621    125998
+           weighted avg     0.7727    0.7575    0.7512    125998
