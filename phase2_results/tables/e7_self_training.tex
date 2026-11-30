@@ -1,0 +1,32 @@
+\begin{table}[!t]
+  \caption{Self-training on unlabelled target traffic (round 0 = stable-feature model of E6), mean $\pm$ std (\%)}
+  \label{tab:e7_self_training}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    \textbf{Labels} & \textbf{Train$\rightarrow$Test} & \textbf{Method} & \textbf{Round} & \textbf{Acc.} & \textbf{Macro F1} & \textbf{MCC} & \textbf{Seeds} \\
+    \midrule
+    shared4 & A$\rightarrow$B & cluster\_self\_train & 1 & 67.99 $\pm$ 0.10 & 44.44 $\pm$ 1.11 & 49.38 $\pm$ 0.61 & 3 \\
+    shared4 & A$\rightarrow$B & cluster\_self\_train & 2 & 67.44 $\pm$ 0.25 & 42.54 $\pm$ 2.27 & 48.50 $\pm$ 0.22 & 3 \\
+    shared4 & A$\rightarrow$B & harmonised & 0 & 70.77 $\pm$ 0.17 & 51.03 $\pm$ 1.79 & 53.14 $\pm$ 0.36 & 3 \\
+    shared4 & A$\rightarrow$B & self\_train & 1 & 70.39 $\pm$ 0.36 & 48.96 $\pm$ 0.51 & 52.69 $\pm$ 0.67 & 3 \\
+    shared4 & A$\rightarrow$B & self\_train & 2 & 69.50 $\pm$ 1.38 & 46.78 $\pm$ 3.76 & 51.51 $\pm$ 2.24 & 3 \\
+    shared4 & B$\rightarrow$A & cluster\_self\_train & 1 & 85.04 $\pm$ 0.34 & 28.19 $\pm$ 1.61 & 11.43 $\pm$ 2.06 & 3 \\
+    shared4 & B$\rightarrow$A & cluster\_self\_train & 2 & 84.82 $\pm$ 0.24 & 27.65 $\pm$ 1.69 & 9.68 $\pm$ 1.36 & 3 \\
+    shared4 & B$\rightarrow$A & harmonised & 0 & 84.95 $\pm$ 0.28 & 36.83 $\pm$ 0.79 & 35.03 $\pm$ 1.09 & 3 \\
+    shared4 & B$\rightarrow$A & self\_train & 1 & 84.87 $\pm$ 0.13 & 36.82 $\pm$ 0.67 & 35.40 $\pm$ 0.79 & 3 \\
+    shared4 & B$\rightarrow$A & self\_train & 2 & 84.67 $\pm$ 0.17 & 37.85 $\pm$ 0.72 & 34.65 $\pm$ 0.50 & 3 \\
+    shared\_fine & A$\rightarrow$B & cluster\_self\_train & 1 & 66.55 $\pm$ 3.47 & 48.57 $\pm$ 4.46 & 61.75 $\pm$ 5.05 & 3 \\
+    shared\_fine & A$\rightarrow$B & cluster\_self\_train & 2 & 65.33 $\pm$ 4.18 & 46.81 $\pm$ 5.96 & 60.42 $\pm$ 5.92 & 3 \\
+    shared\_fine & A$\rightarrow$B & harmonised & 0 & 66.82 $\pm$ 1.11 & 48.89 $\pm$ 2.38 & 61.81 $\pm$ 2.04 & 3 \\
+    shared\_fine & A$\rightarrow$B & self\_train & 1 & 74.61 $\pm$ 5.11 & 53.92 $\pm$ 2.46 & 70.34 $\pm$ 5.54 & 3 \\
+    shared\_fine & A$\rightarrow$B & self\_train & 2 & 74.69 $\pm$ 4.70 & 53.95 $\pm$ 0.89 & 71.04 $\pm$ 4.18 & 3 \\
+    shared\_fine & B$\rightarrow$A & cluster\_self\_train & 1 & 85.90 $\pm$ 0.57 & 42.25 $\pm$ 0.96 & 82.22 $\pm$ 0.88 & 3 \\
+    shared\_fine & B$\rightarrow$A & cluster\_self\_train & 2 & 84.03 $\pm$ 0.59 & 40.53 $\pm$ 0.64 & 79.90 $\pm$ 0.57 & 3 \\
+    shared\_fine & B$\rightarrow$A & harmonised & 0 & 91.94 $\pm$ 0.50 & 47.92 $\pm$ 0.79 & 89.88 $\pm$ 0.65 & 3 \\
+    shared\_fine & B$\rightarrow$A & self\_train & 1 & 92.15 $\pm$ 0.73 & 47.68 $\pm$ 0.82 & 90.18 $\pm$ 0.94 & 3 \\
+    shared\_fine & B$\rightarrow$A & self\_train & 2 & 92.09 $\pm$ 0.75 & 47.47 $\pm$ 1.10 & 90.11 $\pm$ 0.97 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

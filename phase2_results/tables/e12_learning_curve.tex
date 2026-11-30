@@ -1,0 +1,92 @@
+\begin{table}[!t]
+  \caption{Effect of the amount of source training data (stratified sub-samples), mean $\pm$ std MCC (\%)}
+  \label{tab:e12_learning_curve}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    \textbf{Labels} & \textbf{Train$\rightarrow$Test} & \textbf{Features} & \textbf{Setting} & \textbf{Train \%} & \textbf{Training rows} & \textbf{MCC} & \textbf{Seeds} \\
+    \midrule
+    shared4 & A$\rightarrow$B & all & cross & 5 & 26101 & -15.79 $\pm$ 1.00 & 3 \\
+    shared4 & A$\rightarrow$B & all & cross & 10 & 52202 & -23.42 $\pm$ 5.50 & 3 \\
+    shared4 & A$\rightarrow$B & all & cross & 25 & 130508 & -26.75 $\pm$ 2.37 & 3 \\
+    shared4 & A$\rightarrow$B & all & cross & 50 & 261012 & -36.82 $\pm$ 0.96 & 3 \\
+    shared4 & A$\rightarrow$B & all & cross & 100 & 522025 & -27.24 $\pm$ 3.01 & 3 \\
+    shared4 & A$\rightarrow$B & all & in-dataset & 5 & 26101 & 89.36 $\pm$ 0.10 & 3 \\
+    shared4 & A$\rightarrow$B & all & in-dataset & 10 & 52202 & 89.95 $\pm$ 0.28 & 3 \\
+    shared4 & A$\rightarrow$B & all & in-dataset & 25 & 130508 & 90.82 $\pm$ 0.20 & 3 \\
+    shared4 & A$\rightarrow$B & all & in-dataset & 50 & 261012 & 91.05 $\pm$ 0.05 & 3 \\
+    shared4 & A$\rightarrow$B & all & in-dataset & 100 & 522025 & 91.32 $\pm$ 0.22 & 3 \\
+    shared4 & A$\rightarrow$B & stable & cross & 5 & 26101 & 53.15 $\pm$ 5.82 & 3 \\
+    shared4 & A$\rightarrow$B & stable & cross & 10 & 52202 & 50.53 $\pm$ 5.69 & 3 \\
+    shared4 & A$\rightarrow$B & stable & cross & 25 & 130508 & 52.14 $\pm$ 5.53 & 3 \\
+    shared4 & A$\rightarrow$B & stable & cross & 50 & 261012 & 51.99 $\pm$ 0.96 & 3 \\
+    shared4 & A$\rightarrow$B & stable & cross & 100 & 522025 & 53.14 $\pm$ 0.36 & 3 \\
+    shared4 & A$\rightarrow$B & stable & in-dataset & 5 & 26101 & 85.24 $\pm$ 0.08 & 3 \\
+    shared4 & A$\rightarrow$B & stable & in-dataset & 10 & 52202 & 86.25 $\pm$ 0.49 & 3 \\
+    shared4 & A$\rightarrow$B & stable & in-dataset & 25 & 130508 & 87.55 $\pm$ 0.22 & 3 \\
+    shared4 & A$\rightarrow$B & stable & in-dataset & 50 & 261012 & 87.87 $\pm$ 0.16 & 3 \\
+    shared4 & A$\rightarrow$B & stable & in-dataset & 100 & 522025 & 88.24 $\pm$ 0.17 & 3 \\
+    shared4 & B$\rightarrow$A & all & cross & 5 & 22131 & 10.40 $\pm$ 16.57 & 3 \\
+    shared4 & B$\rightarrow$A & all & cross & 10 & 44259 & 19.01 $\pm$ 5.42 & 3 \\
+    shared4 & B$\rightarrow$A & all & cross & 25 & 110648 & 4.61 $\pm$ 17.84 & 3 \\
+    shared4 & B$\rightarrow$A & all & cross & 50 & 221298 & -10.69 $\pm$ 13.05 & 3 \\
+    shared4 & B$\rightarrow$A & all & cross & 100 & 442596 & -13.61 $\pm$ 24.31 & 3 \\
+    shared4 & B$\rightarrow$A & all & in-dataset & 5 & 22131 & 91.91 $\pm$ 0.63 & 3 \\
+    shared4 & B$\rightarrow$A & all & in-dataset & 10 & 44259 & 91.88 $\pm$ 0.05 & 3 \\
+    shared4 & B$\rightarrow$A & all & in-dataset & 25 & 110648 & 91.95 $\pm$ 0.06 & 3 \\
+    shared4 & B$\rightarrow$A & all & in-dataset & 50 & 221298 & 92.18 $\pm$ 0.02 & 3 \\
+    shared4 & B$\rightarrow$A & all & in-dataset & 100 & 442596 & 92.37 $\pm$ 0.06 & 3 \\
+    shared4 & B$\rightarrow$A & stable & cross & 5 & 22131 & 33.81 $\pm$ 0.59 & 3 \\
+    shared4 & B$\rightarrow$A & stable & cross & 10 & 44259 & 35.45 $\pm$ 0.67 & 3 \\
+    shared4 & B$\rightarrow$A & stable & cross & 25 & 110648 & 35.63 $\pm$ 1.43 & 3 \\
+    shared4 & B$\rightarrow$A & stable & cross & 50 & 221298 & 35.37 $\pm$ 0.59 & 3 \\
+    shared4 & B$\rightarrow$A & stable & cross & 100 & 442596 & 35.03 $\pm$ 1.09 & 3 \\
+    shared4 & B$\rightarrow$A & stable & in-dataset & 5 & 22131 & 86.65 $\pm$ 2.10 & 3 \\
+    shared4 & B$\rightarrow$A & stable & in-dataset & 10 & 44259 & 86.14 $\pm$ 1.90 & 3 \\
+    shared4 & B$\rightarrow$A & stable & in-dataset & 25 & 110648 & 88.10 $\pm$ 2.12 & 3 \\
+    shared4 & B$\rightarrow$A & stable & in-dataset & 50 & 221298 & 88.05 $\pm$ 1.55 & 3 \\
+    shared4 & B$\rightarrow$A & stable & in-dataset & 100 & 442596 & 86.81 $\pm$ 0.02 & 3 \\
+    shared\_fine & A$\rightarrow$B & all & cross & 5 & 20322 & 3.48 $\pm$ 4.66 & 3 \\
+    shared\_fine & A$\rightarrow$B & all & cross & 10 & 40646 & -1.44 $\pm$ 0.98 & 3 \\
+    shared\_fine & A$\rightarrow$B & all & cross & 25 & 101616 & -0.38 $\pm$ 2.62 & 3 \\
+    shared\_fine & A$\rightarrow$B & all & cross & 50 & 203229 & -0.96 $\pm$ 2.16 & 3 \\
+    shared\_fine & A$\rightarrow$B & all & cross & 100 & 406458 & -2.97 $\pm$ 2.91 & 3 \\
+    shared\_fine & A$\rightarrow$B & all & in-dataset & 5 & 20322 & 97.16 $\pm$ 0.02 & 3 \\
+    shared\_fine & A$\rightarrow$B & all & in-dataset & 10 & 40646 & 97.30 $\pm$ 0.03 & 3 \\
+    shared\_fine & A$\rightarrow$B & all & in-dataset & 25 & 101616 & 97.53 $\pm$ 0.05 & 3 \\
+    shared\_fine & A$\rightarrow$B & all & in-dataset & 50 & 203229 & 97.59 $\pm$ 0.04 & 3 \\
+    shared\_fine & A$\rightarrow$B & all & in-dataset & 100 & 406458 & 97.67 $\pm$ 0.03 & 3 \\
+    shared\_fine & A$\rightarrow$B & stable & cross & 5 & 20322 & 57.81 $\pm$ 3.87 & 3 \\
+    shared\_fine & A$\rightarrow$B & stable & cross & 10 & 40646 & 59.51 $\pm$ 7.53 & 3 \\
+    shared\_fine & A$\rightarrow$B & stable & cross & 25 & 101616 & 62.03 $\pm$ 5.49 & 3 \\
+    shared\_fine & A$\rightarrow$B & stable & cross & 50 & 203229 & 63.26 $\pm$ 0.87 & 3 \\
+    shared\_fine & A$\rightarrow$B & stable & cross & 100 & 406458 & 61.81 $\pm$ 2.04 & 3 \\
+    shared\_fine & A$\rightarrow$B & stable & in-dataset & 5 & 20322 & 96.43 $\pm$ 0.06 & 3 \\
+    shared\_fine & A$\rightarrow$B & stable & in-dataset & 10 & 40646 & 96.64 $\pm$ 0.09 & 3 \\
+    shared\_fine & A$\rightarrow$B & stable & in-dataset & 25 & 101616 & 96.83 $\pm$ 0.06 & 3 \\
+    shared\_fine & A$\rightarrow$B & stable & in-dataset & 50 & 203229 & 96.95 $\pm$ 0.04 & 3 \\
+    shared\_fine & A$\rightarrow$B & stable & in-dataset & 100 & 406458 & 97.05 $\pm$ 0.03 & 3 \\
+    shared\_fine & B$\rightarrow$A & all & cross & 5 & 22131 & 77.05 $\pm$ 12.67 & 3 \\
+    shared\_fine & B$\rightarrow$A & all & cross & 10 & 44259 & 87.61 $\pm$ 3.09 & 3 \\
+    shared\_fine & B$\rightarrow$A & all & cross & 25 & 110648 & 88.40 $\pm$ 3.05 & 3 \\
+    shared\_fine & B$\rightarrow$A & all & cross & 50 & 221298 & 88.56 $\pm$ 1.43 & 3 \\
+    shared\_fine & B$\rightarrow$A & all & cross & 100 & 442596 & 85.82 $\pm$ 2.39 & 3 \\
+    shared\_fine & B$\rightarrow$A & all & in-dataset & 5 & 22131 & 92.82 $\pm$ 0.17 & 3 \\
+    shared\_fine & B$\rightarrow$A & all & in-dataset & 10 & 44259 & 93.27 $\pm$ 0.07 & 3 \\
+    shared\_fine & B$\rightarrow$A & all & in-dataset & 25 & 110648 & 93.27 $\pm$ 0.11 & 3 \\
+    shared\_fine & B$\rightarrow$A & all & in-dataset & 50 & 221298 & 93.51 $\pm$ 0.00 & 3 \\
+    shared\_fine & B$\rightarrow$A & all & in-dataset & 100 & 442596 & 93.62 $\pm$ 0.04 & 3 \\
+    shared\_fine & B$\rightarrow$A & stable & cross & 5 & 22131 & 88.85 $\pm$ 0.12 & 3 \\
+    shared\_fine & B$\rightarrow$A & stable & cross & 10 & 44259 & 89.43 $\pm$ 0.37 & 3 \\
+    shared\_fine & B$\rightarrow$A & stable & cross & 25 & 110648 & 89.33 $\pm$ 0.52 & 3 \\
+    shared\_fine & B$\rightarrow$A & stable & cross & 50 & 221298 & 89.78 $\pm$ 0.46 & 3 \\
+    shared\_fine & B$\rightarrow$A & stable & cross & 100 & 442596 & 89.88 $\pm$ 0.65 & 3 \\
+    shared\_fine & B$\rightarrow$A & stable & in-dataset & 5 & 22131 & 86.92 $\pm$ 0.57 & 3 \\
+    shared\_fine & B$\rightarrow$A & stable & in-dataset & 10 & 44259 & 86.51 $\pm$ 1.13 & 3 \\
+    shared\_fine & B$\rightarrow$A & stable & in-dataset & 25 & 110648 & 88.46 $\pm$ 1.08 & 3 \\
+    shared\_fine & B$\rightarrow$A & stable & in-dataset & 50 & 221298 & 89.68 $\pm$ 0.76 & 3 \\
+    shared\_fine & B$\rightarrow$A & stable & in-dataset & 100 & 442596 & 89.16 $\pm$ 1.03 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

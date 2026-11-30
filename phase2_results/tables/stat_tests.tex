@@ -1,0 +1,33 @@
+\begin{table}[!t]
+  \caption{Wilcoxon signed-rank tests on paired cross-dataset MCC (Better/Worse = pairs where the second method is higher/lower)}
+  \label{tab:stat_tests}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    \textbf{Comparison} & \textbf{Pairs} & \textbf{Better} & \textbf{Worse} & \textbf{Median Δ MCC (pp)} & \textbf{W} & \textbf{p-value} & \textbf{Holm p} \\
+    \midrule
+    E8 shared4 A$\rightarrow$B: stable vs. all features & 30 (learners x seeds) & 28 & 2 & 47.5 & 5.0 & 1.86e-08 & 3.17e-07 \\
+    E8 shared4 B$\rightarrow$A: stable vs. all features & 30 (learners x seeds) & 29 & 1 & 30.1 & 3.0 & 9.31e-09 & 1.68e-07 \\
+    E8 shared\_fine A$\rightarrow$B: stable vs. all features & 30 (learners x seeds) & 30 & 0 & 56.2 & 0.0 & 1.86e-09 & 3.73e-08 \\
+    E8 shared\_fine B$\rightarrow$A: stable vs. all features & 30 (learners x seeds) & 30 & 0 & 30.5 & 0.0 & 1.86e-09 & 3.73e-08 \\
+    E8 all settings: stable vs. all features & 120 & 117 & 3 & 39.6 & 40.0 & 5.37e-21 & 1.13e-19 \\
+    E9: stable features vs. No adaptation & 12 (settings x seeds) & 12 & 0 & 62.9 & 0.0 & 4.88e-04 & 0.006 \\
+    E9: stable features vs. CORAL & 12 (settings x seeds) & 12 & 0 & 27.4 & 0.0 & 4.88e-04 & 0.006 \\
+    E9: stable features vs. Importance weighting & 12 (settings x seeds) & 12 & 0 & 61.7 & 0.0 & 4.88e-04 & 0.006 \\
+    E9: stable features vs. Stable features + importance weighting & 12 (settings x seeds) & 7 & 5 & 0.0 & 37.0 & 0.910 & 1.000 \\
+    E13: DANN vs. NN & 36 (settings x seeds) & 25 & 11 & 9.5 & 129.0 & 9.29e-04 & 0.007 \\
+    E13: DANN + stable vs. DANN & 36 (settings x seeds) & 27 & 9 & 18.3 & 104.0 & 1.59e-04 & 0.002 \\
+    E13: LightGBM + stable vs. DANN + stable & 36 (settings x seeds) & 18 & 18 & 0.9 & 314.0 & 0.774 & 1.000 \\
+    E15 (TON\_IoT): stable features vs. lean & 24 (directions x seeds) & 4 & 20 & -15.5 & 29.0 & 2.05e-04 & 0.003 \\
+    E15 (TON\_IoT): stable features vs. lean\_coral & 18 (directions x seeds) & 3 & 15 & -12.4 & 21.0 & 0.003 & 0.020 \\
+    E14: stable\_adv0.9 vs. stable (KS only) & 36 (settings x seeds) & 26 & 10 & 1.9 & 252.0 & 0.209 & 0.685 \\
+    E14: stable\_adv0.8 vs. stable (KS only) & 36 (settings x seeds) & 9 & 27 & -6.9 & 94.0 & 7.19e-05 & 0.001 \\
+    E14: stable\_adv0.7 vs. stable (KS only) & 36 (settings x seeds) & 11 & 25 & -6.9 & 124.0 & 6.69e-04 & 0.006 \\
+    E14: all\_adv0.8 vs. stable (KS only) & 36 (settings x seeds) & 9 & 27 & -7.3 & 81.0 & 2.33e-05 & 3.72e-04 \\
+    E19: stable\_cc vs. stable (KS) & 36 (settings x seeds) & 12 & 22 & -2.7 & 132.0 & 0.005 & 0.023 \\
+    E19: stable\_cc\_oracle vs. stable (KS) & 36 (settings x seeds) & 14 & 22 & -3.4 & 245.0 & 0.171 & 0.685 \\
+    E20 (random rows): stable vs. all features & 12 (settings x seeds) & 12 & 0 & 59.7 & 0.0 & 4.88e-04 & 0.006 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,28 @@
+\begin{table}[!t]
+  \caption{Sensitivity of DANN + stable features to training length and domain-loss weight, mean $\pm$ std (\%)}
+  \label{tab:e18_dann_sensitivity}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Labels} & \textbf{Train$\rightarrow$Test} & \textbf{DANN setting} & \textbf{Cross MCC} & \textbf{Seeds} \\
+    \midrule
+    shared4 & A$\rightarrow$B & ep15\_lam0.3 & 28.42 $\pm$ 21.38 & 3 \\
+    shared4 & A$\rightarrow$B & ep15\_lam1 (default) & 32.00 $\pm$ 17.02 & 3 \\
+    shared4 & A$\rightarrow$B & ep15\_lam3 & 18.87 $\pm$ 17.90 & 3 \\
+    shared4 & A$\rightarrow$B & ep30\_lam1 & 42.31 $\pm$ 5.80 & 3 \\
+    shared4 & B$\rightarrow$A & ep15\_lam0.3 & 12.24 $\pm$ 12.00 & 3 \\
+    shared4 & B$\rightarrow$A & ep15\_lam1 (default) & 26.71 $\pm$ 13.50 & 3 \\
+    shared4 & B$\rightarrow$A & ep15\_lam3 & 29.50 $\pm$ 8.40 & 3 \\
+    shared4 & B$\rightarrow$A & ep30\_lam1 & 29.01 $\pm$ 9.36 & 3 \\
+    shared\_fine & A$\rightarrow$B & ep15\_lam0.3 & 71.64 $\pm$ 1.58 & 3 \\
+    shared\_fine & A$\rightarrow$B & ep15\_lam1 (default) & 70.25 $\pm$ 3.51 & 3 \\
+    shared\_fine & A$\rightarrow$B & ep15\_lam3 & 70.63 $\pm$ 1.66 & 3 \\
+    shared\_fine & A$\rightarrow$B & ep30\_lam1 & 66.65 $\pm$ 5.79 & 3 \\
+    shared\_fine & B$\rightarrow$A & ep15\_lam0.3 & 86.68 $\pm$ 0.58 & 3 \\
+    shared\_fine & B$\rightarrow$A & ep15\_lam1 (default) & 79.47 $\pm$ 17.04 & 3 \\
+    shared\_fine & B$\rightarrow$A & ep15\_lam3 & 78.16 $\pm$ 16.90 & 3 \\
+    shared\_fine & B$\rightarrow$A & ep30\_lam1 & 84.14 $\pm$ 2.63 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

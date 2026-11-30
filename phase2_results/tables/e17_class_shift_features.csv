@@ -1,0 +1,175 @@
+pair,feature,ks_overall,ks_class_median,classes,shifted_classes,overall_shifted,within_shifted
+A-B,ARP,0.127,0.103,4,0,False,False
+A-B,AVG,0.788,0.648,4,3,True,True
+A-B,DHCP,0.008,0.011,4,0,False,False
+A-B,DNS,0.082,0.105,4,1,False,False
+A-B,HTTP,0.103,0.119,4,1,False,False
+A-B,HTTPS,0.145,0.557,4,3,False,True
+A-B,Header_Length,0.957,0.987,4,4,True,True
+A-B,IAT,0.946,0.619,4,4,True,True
+A-B,ICMP,0.088,0.079,4,0,False,False
+A-B,IGMP,0.001,0.002,4,0,False,False
+A-B,IPv,0.127,0.103,4,0,False,False
+A-B,IRC,0.001,0.001,4,0,False,False
+A-B,LLC,0.127,0.103,4,0,False,False
+A-B,Max,0.724,0.628,4,4,True,True
+A-B,Min,0.82,0.614,4,4,True,True
+A-B,Number,0.939,0.518,4,4,True,True
+A-B,Protocol Type,0.174,0.254,4,2,False,True
+A-B,Rate,0.539,0.8,4,4,True,True
+A-B,SMTP,0.001,0.0,4,0,False,False
+A-B,SSH,0.002,0.01,4,0,False,False
+A-B,Std,0.083,0.435,4,3,False,True
+A-B,TCP,0.135,0.261,4,2,False,True
+A-B,Telnet,0.001,0.0,4,0,False,False
+A-B,Time_To_Live,0.163,0.498,4,3,False,True
+A-B,Tot size,0.789,0.659,4,3,True,True
+A-B,Tot sum,0.917,0.487,4,3,True,True
+A-B,UDP,0.237,0.285,4,2,False,True
+A-B,Variance,0.346,0.871,4,4,True,True
+A-B,ack_count,0.307,0.909,4,4,True,True
+A-B,ack_flag_number,0.129,0.247,4,1,False,False
+A-B,cwr_flag_number,0.0,0.002,4,0,False,False
+A-B,ece_flag_number,0.001,0.003,4,0,False,False
+A-B,fin_count,0.145,0.108,4,1,False,False
+A-B,fin_flag_number,0.074,0.093,4,1,False,False
+A-B,psh_flag_number,0.075,0.407,4,2,False,True
+A-B,rst_count,0.269,0.698,4,3,True,True
+A-B,rst_flag_number,0.101,0.048,4,1,False,False
+A-B,syn_count,0.221,0.18,4,2,False,True
+A-B,syn_flag_number,0.095,0.111,4,1,False,False
+A-C,AVG,0.67,0.654,4,4,True,True
+A-C,DHCP,0.008,0.007,4,0,False,False
+A-C,DNS,0.193,0.211,4,1,False,False
+A-C,HTTP,0.035,0.058,4,1,False,False
+A-C,HTTPS,0.144,0.545,4,3,False,True
+A-C,Header_Length,0.771,0.802,4,4,True,True
+A-C,IAT,1.0,1.0,4,4,True,True
+A-C,ICMP,0.196,0.096,4,0,False,False
+A-C,IGMP,0.001,0.002,4,0,False,False
+A-C,IPv,0.137,0.146,4,1,False,False
+A-C,IRC,0.027,0.035,4,0,False,False
+A-C,Max,0.523,0.559,4,4,True,True
+A-C,Min,0.871,0.88,4,4,True,True
+A-C,Number,0.843,0.753,4,4,True,True
+A-C,Protocol Type,0.179,0.191,4,1,False,False
+A-C,Rate,0.845,0.76,4,4,True,True
+A-C,SMTP,0.001,0.001,4,0,False,False
+A-C,SSH,0.003,0.01,4,0,False,False
+A-C,Std,0.26,0.422,4,4,True,True
+A-C,TCP,0.167,0.343,4,3,False,True
+A-C,Telnet,0.001,0.001,4,0,False,False
+A-C,Tot size,0.579,0.565,4,4,True,True
+A-C,Tot sum,0.836,0.768,4,4,True,True
+A-C,UDP,0.34,0.348,4,4,True,True
+A-C,Variance,0.26,0.422,4,4,True,True
+A-C,ack_count,0.105,0.358,4,3,False,True
+A-C,ack_flag_number,0.246,0.356,4,3,False,True
+A-C,cwr_flag_number,0.007,0.006,4,0,False,False
+A-C,ece_flag_number,0.007,0.006,4,0,False,False
+A-C,fin_count,0.094,0.177,4,0,False,False
+A-C,fin_flag_number,0.117,0.181,4,0,False,False
+A-C,psh_flag_number,0.137,0.245,4,2,False,True
+A-C,rst_count,0.108,0.116,4,1,False,False
+A-C,rst_flag_number,0.068,0.094,4,1,False,False
+A-C,syn_count,0.212,0.257,4,2,False,True
+A-C,syn_flag_number,0.121,0.173,4,1,False,False
+A-D,AVG,0.582,0.619,4,4,True,True
+A-D,DHCP,0.005,0.014,4,0,False,False
+A-D,DNS,0.351,0.364,4,2,True,True
+A-D,HTTP,0.17,0.198,4,1,False,False
+A-D,HTTPS,0.079,0.574,4,3,False,True
+A-D,Header_Length,0.994,0.994,4,4,True,True
+A-D,IAT,0.78,0.451,4,4,True,True
+A-D,ICMP,0.192,0.085,4,0,False,False
+A-D,IGMP,0.001,0.002,4,0,False,False
+A-D,IPv,0.137,0.146,4,1,False,False
+A-D,IRC,0.001,0.001,4,0,False,False
+A-D,Number,0.708,0.76,4,4,True,True
+A-D,Protocol Type,0.125,0.208,4,2,False,True
+A-D,Rate,0.737,0.414,4,4,True,True
+A-D,SMTP,0.005,0.001,4,0,False,False
+A-D,SSH,0.006,0.019,4,0,False,False
+A-D,TCP,0.209,0.486,4,4,False,True
+A-D,Telnet,0.004,0.001,4,0,False,False
+A-D,Tot size,0.582,0.619,4,4,True,True
+A-D,Tot sum,0.925,0.721,4,4,True,True
+A-D,UDP,0.238,0.467,4,3,False,True
+B-C,AVG,0.551,0.608,4,4,True,True
+B-C,DHCP,0.008,0.006,4,0,False,False
+B-C,DNS,0.193,0.124,4,0,False,False
+B-C,HTTP,0.08,0.067,4,0,False,False
+B-C,HTTPS,0.179,0.127,4,1,False,False
+B-C,Header_Length,0.483,0.88,4,4,True,True
+B-C,IAT,0.934,0.521,4,4,True,True
+B-C,ICMP,0.106,0.009,4,0,False,False
+B-C,IGMP,0.0,0.0,4,0,False,False
+B-C,IPv,0.01,0.043,4,0,False,False
+B-C,IRC,0.027,0.035,4,0,False,False
+B-C,Max,0.445,0.468,4,4,True,True
+B-C,Min,0.814,0.862,4,4,True,True
+B-C,Number,0.535,0.524,4,4,True,True
+B-C,Protocol Type,0.109,0.115,4,1,False,False
+B-C,Rate,0.381,0.482,4,4,True,True
+B-C,SMTP,0.001,0.0,4,0,False,False
+B-C,SSH,0.001,0.002,4,0,False,False
+B-C,Std,0.333,0.273,4,3,True,True
+B-C,TCP,0.059,0.14,4,1,False,False
+B-C,Telnet,0.002,0.0,4,0,False,False
+B-C,Tot size,0.491,0.526,4,4,True,True
+B-C,Tot sum,0.604,0.625,4,4,True,True
+B-C,UDP,0.109,0.121,4,1,False,False
+B-C,Variance,0.509,0.594,4,4,True,True
+B-C,ack_count,0.409,0.577,4,4,True,True
+B-C,ack_flag_number,0.161,0.318,4,3,False,True
+B-C,cwr_flag_number,0.007,0.008,4,0,False,False
+B-C,ece_flag_number,0.007,0.008,4,0,False,False
+B-C,fin_count,0.126,0.251,4,2,False,True
+B-C,fin_flag_number,0.147,0.201,4,1,False,False
+B-C,psh_flag_number,0.122,0.164,4,1,False,False
+B-C,rst_count,0.232,0.366,4,2,False,True
+B-C,rst_flag_number,0.056,0.089,4,1,False,False
+B-C,syn_count,0.231,0.271,4,3,False,True
+B-C,syn_flag_number,0.05,0.246,4,2,False,True
+B-D,AVG,0.352,0.496,4,4,True,True
+B-D,DHCP,0.005,0.0,4,0,False,False
+B-D,DNS,0.351,0.364,4,2,True,True
+B-D,HTTP,0.215,0.148,4,0,False,False
+B-D,HTTPS,0.113,0.142,4,1,False,False
+B-D,Header_Length,0.504,0.698,4,4,True,True
+B-D,IAT,0.936,0.5,4,4,True,True
+B-D,ICMP,0.103,0.034,4,0,False,False
+B-D,IGMP,0.0,0.0,4,0,False,False
+B-D,IPv,0.01,0.043,4,0,False,False
+B-D,IRC,0.001,0.0,4,0,False,False
+B-D,Number,0.652,0.675,4,4,True,True
+B-D,Protocol Type,0.096,0.25,4,2,False,True
+B-D,Rate,0.312,0.449,4,4,True,True
+B-D,SMTP,0.005,0.002,4,0,False,False
+B-D,SSH,0.006,0.003,4,0,False,False
+B-D,TCP,0.181,0.321,4,2,False,True
+B-D,Telnet,0.004,0.003,4,0,False,False
+B-D,Tot size,0.354,0.49,4,4,True,True
+B-D,Tot sum,0.593,0.632,4,4,True,True
+B-D,UDP,0.134,0.276,4,2,False,True
+C-D,AVG,0.535,0.568,4,4,True,True
+C-D,DHCP,0.001,0.007,4,0,False,False
+C-D,DNS,0.164,0.208,4,2,False,True
+C-D,HTTP,0.136,0.097,4,0,False,False
+C-D,HTTPS,0.071,0.083,4,1,False,False
+C-D,Header_Length,0.315,0.423,4,4,True,True
+C-D,IAT,0.996,0.998,4,4,True,True
+C-D,ICMP,0.003,0.002,4,0,False,False
+C-D,IGMP,0.0,0.0,4,0,False,False
+C-D,IPv,0.0,0.0,4,0,False,False
+C-D,IRC,0.025,0.035,4,0,False,False
+C-D,Number,0.225,0.324,4,3,False,True
+C-D,Protocol Type,0.096,0.153,4,1,False,False
+C-D,Rate,0.503,0.475,4,4,True,True
+C-D,SMTP,0.004,0.0,4,0,False,False
+C-D,SSH,0.004,0.004,4,0,False,False
+C-D,TCP,0.116,0.142,4,1,False,False
+C-D,Telnet,0.004,0.002,4,0,False,False
+C-D,Tot size,0.487,0.487,4,4,True,True
+C-D,Tot sum,0.371,0.454,4,4,True,True
+C-D,UDP,0.096,0.153,4,1,False,False

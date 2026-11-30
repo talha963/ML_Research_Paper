@@ -1,0 +1,9 @@
+Features,Count,Domain AUC,Domain acc. (%),Most telling features (seed 1)
+all features,39.0,1.000 ± 0.000,100.0,IAT;Rate;Tot sum;Header_Length;Number
+KS < 0.10,14.0,0.867 ± 0.020,77.9,Std;psh_flag_number;syn_flag_number;ICMP;fin_flag_number
+KS < 0.15,23.0,0.930 ± 0.001,84.7,Std;ICMP;HTTPS;psh_flag_number;ack_flag_number
+KS < 0.20,25.0,0.949 ± 0.000,87.2,Std;Time_To_Live;Protocol Type;psh_flag_number;HTTPS
+KS < 0.25,27.0,0.963 ± 0.000,89.5,Std;Time_To_Live;Protocol Type;psh_flag_number;syn_count
+KS < 0.30,28.0,0.964 ± 0.000,89.7,Std;Time_To_Live;Protocol Type;rst_count;syn_count
+KS < 0.40,30.0,0.966 ± 0.000,89.9,Time_To_Live;Protocol Type;HTTPS;Variance;Std
+KS < 0.50,30.0,0.966 ± 0.000,89.9,Time_To_Live;Protocol Type;HTTPS;Variance;Std

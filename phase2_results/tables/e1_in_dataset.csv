@@ -1,0 +1,5 @@
+Dataset,Variant,Classes,Acc.,Macro F1,MCC,Attack classes,Attacks with F1>=0.9,Seeds
+CICIoMT2024,full,13,95.85 ± 0.01,87.25 ± 0.10,95.24 ± 0.01,12,8.0,3
+CICIoMT2024,lean,13,96.01 ± 0.03,88.21 ± 0.34,95.44 ± 0.03,12,8.0,3
+CICIoT2023,full,28,97.43 ± 0.04,61.98 ± 0.13,97.05 ± 0.04,27,13.0,3
+CICIoT2023,lean,28,97.92 ± 0.02,66.33 ± 0.28,97.62 ± 0.02,27,13.0,3

@@ -1,0 +1,23 @@
+\begin{table}[!t]
+  \caption{MCC of ten learners, 10 shared techniques: in-dataset and cross-dataset with all vs.\ stable features, mean $\pm$ std (\%)}
+  \label{tab:e8_models_shared_fine}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Model} & \textbf{A$\rightarrow$B in-dataset} & \textbf{A$\rightarrow$B cross, all features} & \textbf{A$\rightarrow$B cross, stable features} & \textbf{B$\rightarrow$A in-dataset} & \textbf{B$\rightarrow$A cross, all features} & \textbf{B$\rightarrow$A cross, stable features} \\
+    \midrule
+    Random Forest & 97.6 $\pm$ 0.0 & 20.9 $\pm$ 7.2 & 62.1 $\pm$ 1.9 & 91.9 $\pm$ 0.0 & 88.1 $\pm$ 0.7 & 90.8 $\pm$ 0.0 \\
+    Extra Trees & 97.4 $\pm$ 0.0 & 40.3 $\pm$ 16.8 & 65.1 $\pm$ 4.8 & 90.3 $\pm$ 0.3 & 87.3 $\pm$ 1.7 & 91.5 $\pm$ 0.0 \\
+    LightGBM & 97.7 $\pm$ 0.0 & -3.0 $\pm$ 2.9 & 61.8 $\pm$ 2.0 & 93.6 $\pm$ 0.0 & 85.8 $\pm$ 2.4 & 89.9 $\pm$ 0.6 \\
+    XGBoost & 97.7 $\pm$ 0.0 & -3.8 $\pm$ 0.4 & 62.9 $\pm$ 1.2 & 93.2 $\pm$ 0.0 & 52.0 $\pm$ 10.5 & 90.4 $\pm$ 0.3 \\
+    CatBoost & 97.7 $\pm$ 0.0 & 11.4 $\pm$ 6.7 & 67.6 $\pm$ 2.8 & 92.9 $\pm$ 0.2 & 52.2 $\pm$ 11.2 & 89.7 $\pm$ 0.6 \\
+    Decision Tree & 96.8 $\pm$ 0.1 & 0.8 $\pm$ 1.3 & 60.3 $\pm$ 0.7 & 92.8 $\pm$ 0.0 & 57.6 $\pm$ 2.5 & 89.3 $\pm$ 0.2 \\
+    Logistic Regression & 96.5 $\pm$ 0.1 & 14.5 $\pm$ 0.7 & 59.8 $\pm$ 3.4 & 87.3 $\pm$ 0.1 & 71.8 $\pm$ 2.3 & 90.3 $\pm$ 0.1 \\
+    k-NN & 96.5 $\pm$ 0.1 & 19.7 $\pm$ 3.0 & 57.7 $\pm$ 2.0 & 86.7 $\pm$ 0.2 & 4.6 $\pm$ 1.2 & 63.8 $\pm$ 0.6 \\
+    Naive Bayes & 90.4 $\pm$ 0.3 & -4.5 $\pm$ 2.6 & 59.4 $\pm$ 0.6 & 77.1 $\pm$ 0.5 & -0.3 $\pm$ 0.2 & 49.8 $\pm$ 0.1 \\
+    MLP & 96.8 $\pm$ 0.1 & 0.4 $\pm$ 1.1 & 56.7 $\pm$ 0.4 & 87.8 $\pm$ 0.5 & 9.3 $\pm$ 15.2 & 89.6 $\pm$ 0.2 \\
+    Ensemble (soft vote) & 97.6 $\pm$ 0.0 & 3.7 $\pm$ 2.4 & 62.8 $\pm$ 1.5 & 93.5 $\pm$ 0.0 & 79.1 $\pm$ 2.5 & 90.8 $\pm$ 0.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

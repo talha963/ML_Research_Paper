@@ -1,0 +1,9 @@
+Labels,Train->Test,Variant,MCC drop (pp)
+shared4,A->B,full,116.7 ± 1.3
+shared4,A->B,lean,118.6 ± 3.2
+shared4,B->A,full,87.5 ± 2.4
+shared4,B->A,lean,106.0 ± 24.3
+shared_fine,A->B,full,70.8 ± 19.2
+shared_fine,A->B,lean,100.6 ± 2.9
+shared_fine,B->A,full,36.8 ± 4.5
+shared_fine,B->A,lean,7.8 ± 2.4

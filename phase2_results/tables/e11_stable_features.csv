@@ -1,0 +1,8 @@
+Train->Test,Common features,Stable features (KS < 0.25),Kept (seed 1)
+A+B->C,36.0,24.0,Protocol Type;fin_flag_number;syn_flag_number;rst_flag_number;psh_flag_number;ack_flag_number;ece_flag_number;cwr_flag_number;syn_count;fin_count;rst_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;UDP;DHCP;ICMP;IGMP;IPv
+A+C->B,36.0,26.0,Protocol Type;Rate;fin_flag_number;syn_flag_number;rst_flag_number;psh_flag_number;ack_flag_number;ece_flag_number;cwr_flag_number;syn_count;fin_count;rst_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;UDP;DHCP;ICMP;IGMP;IPv;Std
+A->C,36.0,23.0,Protocol Type;fin_flag_number;syn_flag_number;rst_flag_number;psh_flag_number;ack_flag_number;ece_flag_number;cwr_flag_number;ack_count;syn_count;fin_count;rst_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;DHCP;ICMP;IGMP;IPv
+B+C->A,36.0,26.0,Protocol Type;fin_flag_number;syn_flag_number;rst_flag_number;psh_flag_number;ack_flag_number;ece_flag_number;cwr_flag_number;ack_count;syn_count;fin_count;rst_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;DHCP;ICMP;IGMP;IPv;Std;Variance
+B->C,36.0,24.0,Protocol Type;fin_flag_number;syn_flag_number;rst_flag_number;psh_flag_number;ack_flag_number;ece_flag_number;cwr_flag_number;syn_count;fin_count;rst_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;UDP;DHCP;ICMP;IGMP;IPv
+C->A,36.0,23.0,Protocol Type;fin_flag_number;syn_flag_number;rst_flag_number;psh_flag_number;ece_flag_number;cwr_flag_number;ack_count;syn_count;fin_count;rst_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;DHCP;ICMP;IGMP;IPv
+C->B,36.0,24.0,Protocol Type;fin_flag_number;syn_flag_number;rst_flag_number;psh_flag_number;ack_flag_number;ece_flag_number;cwr_flag_number;syn_count;fin_count;rst_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;UDP;DHCP;ICMP;IGMP;IPv

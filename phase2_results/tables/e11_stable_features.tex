@@ -1,0 +1,19 @@
+\begin{table}[!t]
+  \caption{Features available and stable for each transfer direction}
+  \label{tab:e11_stable_features}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Train$\rightarrow$Test} & \textbf{Common features} & \textbf{Stable features (KS < 0.25)} & \textbf{Kept (seed 1)} \\
+    \midrule
+    A+B$\rightarrow$C & 36.0 & 24.0 & Protocol Type;fin\_flag\_number;syn\_flag\_number;rst\_flag\_number;psh\_flag\_number;ack\_flag\_number;ece\_flag\_number;cwr\_flag\_number;syn\_count;fin\_count;rst\_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;UDP;DHCP;ICMP;IGMP;IPv \\
+    A+C$\rightarrow$B & 36.0 & 26.0 & Protocol Type;Rate;fin\_flag\_number;syn\_flag\_number;rst\_flag\_number;psh\_flag\_number;ack\_flag\_number;ece\_flag\_number;cwr\_flag\_number;syn\_count;fin\_count;rst\_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;UDP;DHCP;ICMP;IGMP;IPv;Std \\
+    A$\rightarrow$C & 36.0 & 23.0 & Protocol Type;fin\_flag\_number;syn\_flag\_number;rst\_flag\_number;psh\_flag\_number;ack\_flag\_number;ece\_flag\_number;cwr\_flag\_number;ack\_count;syn\_count;fin\_count;rst\_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;DHCP;ICMP;IGMP;IPv \\
+    B+C$\rightarrow$A & 36.0 & 26.0 & Protocol Type;fin\_flag\_number;syn\_flag\_number;rst\_flag\_number;psh\_flag\_number;ack\_flag\_number;ece\_flag\_number;cwr\_flag\_number;ack\_count;syn\_count;fin\_count;rst\_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;DHCP;ICMP;IGMP;IPv;Std;Variance \\
+    B$\rightarrow$C & 36.0 & 24.0 & Protocol Type;fin\_flag\_number;syn\_flag\_number;rst\_flag\_number;psh\_flag\_number;ack\_flag\_number;ece\_flag\_number;cwr\_flag\_number;syn\_count;fin\_count;rst\_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;UDP;DHCP;ICMP;IGMP;IPv \\
+    C$\rightarrow$A & 36.0 & 23.0 & Protocol Type;fin\_flag\_number;syn\_flag\_number;rst\_flag\_number;psh\_flag\_number;ece\_flag\_number;cwr\_flag\_number;ack\_count;syn\_count;fin\_count;rst\_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;DHCP;ICMP;IGMP;IPv \\
+    C$\rightarrow$B & 36.0 & 24.0 & Protocol Type;fin\_flag\_number;syn\_flag\_number;rst\_flag\_number;psh\_flag\_number;ack\_flag\_number;ece\_flag\_number;cwr\_flag\_number;syn\_count;fin\_count;rst\_count;HTTP;HTTPS;DNS;Telnet;SMTP;SSH;IRC;TCP;UDP;DHCP;ICMP;IGMP;IPv \\
+    \bottomrule
+  \end{tabular}
+\end{table}

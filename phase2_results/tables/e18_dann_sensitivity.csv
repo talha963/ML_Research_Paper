@@ -1,0 +1,17 @@
+Labels,Train->Test,DANN setting,Cross MCC,Seeds
+shared4,A->B,ep15_lam0.3,28.42 ± 21.38,3
+shared4,A->B,ep15_lam1 (default),32.00 ± 17.02,3
+shared4,A->B,ep15_lam3,18.87 ± 17.90,3
+shared4,A->B,ep30_lam1,42.31 ± 5.80,3
+shared4,B->A,ep15_lam0.3,12.24 ± 12.00,3
+shared4,B->A,ep15_lam1 (default),26.71 ± 13.50,3
+shared4,B->A,ep15_lam3,29.50 ± 8.40,3
+shared4,B->A,ep30_lam1,29.01 ± 9.36,3
+shared_fine,A->B,ep15_lam0.3,71.64 ± 1.58,3
+shared_fine,A->B,ep15_lam1 (default),70.25 ± 3.51,3
+shared_fine,A->B,ep15_lam3,70.63 ± 1.66,3
+shared_fine,A->B,ep30_lam1,66.65 ± 5.79,3
+shared_fine,B->A,ep15_lam0.3,86.68 ± 0.58,3
+shared_fine,B->A,ep15_lam1 (default),79.47 ± 17.04,3
+shared_fine,B->A,ep15_lam3,78.16 ± 16.90,3
+shared_fine,B->A,ep30_lam1,84.14 ± 2.63,3

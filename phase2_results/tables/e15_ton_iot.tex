@@ -1,0 +1,40 @@
+\begin{table}[!t]
+  \caption{Transfer to and from TON\_IoT (D, other lab, Zeek features), 4 families, cross-dataset, mean $\pm$ std (\%)}
+  \label{tab:e15_ton_iot}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Train$\rightarrow$Test} & \textbf{Variant} & \textbf{Features} & \textbf{Acc.} & \textbf{Macro F1} & \textbf{MCC} & \textbf{Seeds} \\
+    \midrule
+    A$\rightarrow$D & full & 10 & 14.35 $\pm$ 0.48 & 12.47 $\pm$ 0.54 & -4.41 $\pm$ 0.36 & 3 \\
+    A$\rightarrow$D & lean & 21 & 29.37 $\pm$ 12.14 & 18.10 $\pm$ 4.03 & 3.56 $\pm$ 5.27 & 3 \\
+    A$\rightarrow$D & lean\_coral & 21 & 40.45 $\pm$ 0.00 & 14.40 $\pm$ 0.00 & 0.00 $\pm$ 0.00 & 3 \\
+    A$\rightarrow$D & lean\_stable & 13 & 38.96 $\pm$ 0.13 & 14.36 $\pm$ 0.12 & -7.05 $\pm$ 0.50 & 3 \\
+    B$\rightarrow$D & full & 9 & 16.22 $\pm$ 1.60 & 14.72 $\pm$ 0.59 & -2.50 $\pm$ 4.65 & 3 \\
+    B$\rightarrow$D & lean & 21 & 37.17 $\pm$ 4.87 & 24.98 $\pm$ 5.63 & 16.06 $\pm$ 10.65 & 3 \\
+    B$\rightarrow$D & lean\_coral & 21 & 40.42 $\pm$ 0.16 & 16.56 $\pm$ 2.29 & 1.76 $\pm$ 2.05 & 3 \\
+    B$\rightarrow$D & lean\_stable & 13 & 19.93 $\pm$ 0.15 & 10.62 $\pm$ 0.12 & -13.11 $\pm$ 0.07 & 3 \\
+    C$\rightarrow$D & full & 9 & 25.76 $\pm$ 7.58 & 13.09 $\pm$ 3.02 & -0.34 $\pm$ 9.41 & 3 \\
+    C$\rightarrow$D & lean & 21 & 40.19 $\pm$ 0.51 & 15.54 $\pm$ 0.73 & 5.48 $\pm$ 7.07 & 3 \\
+    C$\rightarrow$D & lean\_coral & 21 & 40.36 $\pm$ 0.20 & 17.23 $\pm$ 2.80 & 3.82 $\pm$ 2.49 & 3 \\
+    C$\rightarrow$D & lean\_stable & 15 & 39.53 $\pm$ 0.25 & 15.21 $\pm$ 0.18 & -5.25 $\pm$ 1.00 & 3 \\
+    D$\rightarrow$A & full & 9 & 2.91 $\pm$ 0.16 & 2.16 $\pm$ 0.37 & -12.97 $\pm$ 8.36 & 3 \\
+    D$\rightarrow$A & lean & 21 & 6.33 $\pm$ 3.81 & 3.65 $\pm$ 1.97 & -7.05 $\pm$ 1.77 & 3 \\
+    D$\rightarrow$A & lean\_coral & 21 & 40.14 $\pm$ 31.35 & 17.65 $\pm$ 11.76 & 11.35 $\pm$ 11.11 & 3 \\
+    D$\rightarrow$A & lean\_stable & 13 & 15.39 $\pm$ 0.08 & 6.77 $\pm$ 0.03 & -33.82 $\pm$ 0.18 & 3 \\
+    D$\rightarrow$B & full & 9 & 53.52 $\pm$ 18.58 & 35.41 $\pm$ 5.21 & 26.65 $\pm$ 20.28 & 3 \\
+    D$\rightarrow$B & lean & 21 & 74.17 $\pm$ 1.62 & 41.06 $\pm$ 1.70 & 48.10 $\pm$ 3.76 & 3 \\
+    D$\rightarrow$B & lean\_coral & 21 & 22.00 $\pm$ 5.19 & 11.09 $\pm$ 3.72 & 10.68 $\pm$ 6.01 & 3 \\
+    D$\rightarrow$B & lean\_stable & 13 & 17.05 $\pm$ 0.00 & 8.28 $\pm$ 0.00 & -10.32 $\pm$ 0.00 & 3 \\
+    D$\rightarrow$C & full & 9 & 28.51 $\pm$ 4.65 & 15.78 $\pm$ 2.13 & -3.14 $\pm$ 1.32 & 3 \\
+    D$\rightarrow$C & lean & 21 & 27.40 $\pm$ 1.41 & 14.36 $\pm$ 1.30 & -5.21 $\pm$ 0.54 & 3 \\
+    D$\rightarrow$C & lean\_coral & 21 & 35.84 $\pm$ 16.63 & 15.99 $\pm$ 4.88 & -3.81 $\pm$ 8.93 & 3 \\
+    D$\rightarrow$C & lean\_stable & 15 & 38.82 $\pm$ 0.32 & 29.08 $\pm$ 0.22 & 7.54 $\pm$ 0.91 & 3 \\
+    A+B$\rightarrow$D & lean & 21 & 42.06 $\pm$ 7.80 & 25.14 $\pm$ 4.10 & 12.56 $\pm$ 6.80 & 3 \\
+    A+B$\rightarrow$D & lean\_stable & 13 & 38.42 $\pm$ 0.09 & 14.20 $\pm$ 0.10 & -8.48 $\pm$ 0.30 & 3 \\
+    A+B+C$\rightarrow$D & lean & 21 & 39.11 $\pm$ 1.43 & 23.36 $\pm$ 3.82 & 1.82 $\pm$ 4.46 & 3 \\
+    A+B+C$\rightarrow$D & lean\_stable & 14 & 40.83 $\pm$ 0.89 & 21.14 $\pm$ 0.41 & -0.33 $\pm$ 1.81 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

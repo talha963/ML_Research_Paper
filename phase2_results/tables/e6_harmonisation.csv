@@ -1,0 +1,25 @@
+Labels,Train->Test,Variant,Features,Acc.,Macro F1,MCC,Seeds
+shared4,A->B,full,17,1.66 ± 0.72,3.59 ± 1.83,-25.93 ± 1.54,3
+shared4,A->B,lean,39,1.93 ± 1.29,2.85 ± 1.31,-27.24 ± 3.01,3
+shared4,A->B,lean_stable,27,70.77 ± 0.17,51.03 ± 1.79,53.14 ± 0.36,3
+shared4,A->B,lean_domnorm,39,73.62 ± 1.12,41.33 ± 1.33,45.56 ± 2.97,3
+shared4,A->B,lean_stable_domnorm,27,67.52 ± 0.06,33.38 ± 0.61,26.55 ± 0.23,3
+shared4,A->B,full_stable_domnorm,12,74.34 ± 0.90,48.22 ± 1.35,47.05 ± 2.38,3
+shared4,B->A,full,17,2.15 ± 0.23,7.06 ± 2.25,4.51 ± 2.42,3
+shared4,B->A,lean,39,5.33 ± 6.75,10.57 ± 8.90,-13.61 ± 24.31,3
+shared4,B->A,lean_stable,27,84.95 ± 0.28,36.83 ± 0.79,35.03 ± 1.09,3
+shared4,B->A,lean_domnorm,39,92.13 ± 0.27,44.51 ± 0.33,48.55 ± 0.79,3
+shared4,B->A,lean_stable_domnorm,27,86.25 ± 0.19,31.67 ± 0.85,11.08 ± 1.11,3
+shared4,B->A,full_stable_domnorm,12,85.57 ± 0.06,35.30 ± 0.19,17.45 ± 1.24,3
+shared_fine,A->B,full,17,28.02 ± 20.57,27.14 ± 8.38,26.53 ± 19.26,3
+shared_fine,A->B,lean,39,2.96 ± 1.81,6.82 ± 4.67,-2.97 ± 2.91,3
+shared_fine,A->B,lean_stable,27,66.82 ± 1.11,48.89 ± 2.38,61.81 ± 2.04,3
+shared_fine,A->B,lean_domnorm,39,66.43 ± 0.31,37.78 ± 0.12,60.75 ± 0.30,3
+shared_fine,A->B,lean_stable_domnorm,27,68.42 ± 1.22,41.12 ± 1.57,62.03 ± 1.44,3
+shared_fine,A->B,full_stable_domnorm,12,70.26 ± 1.00,45.32 ± 1.74,64.29 ± 1.06,3
+shared_fine,B->A,full,17,59.54 ± 4.39,31.22 ± 2.69,56.57 ± 4.50,3
+shared_fine,B->A,lean,39,88.79 ± 1.98,45.79 ± 1.19,85.82 ± 2.39,3
+shared_fine,B->A,lean_stable,27,91.94 ± 0.50,47.92 ± 0.79,89.88 ± 0.65,3
+shared_fine,B->A,lean_domnorm,39,84.56 ± 0.23,44.64 ± 0.65,80.50 ± 0.18,3
+shared_fine,B->A,lean_stable_domnorm,27,86.08 ± 0.72,43.14 ± 0.16,82.41 ± 0.88,3
+shared_fine,B->A,full_stable_domnorm,12,85.85 ± 1.15,43.36 ± 0.87,82.15 ± 1.35,3

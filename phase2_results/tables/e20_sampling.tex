@@ -1,0 +1,28 @@
+\begin{table}[!t]
+  \caption{First 20,000 rows of each file vs. 20,000 random rows of each file: MCC (\%), mean $\pm$ std over seeds}
+  \label{tab:e20_sampling}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    \textbf{Labels} & \textbf{Train$\rightarrow$Test} & \textbf{Test} & \textbf{Features} & \textbf{MCC, first rows} & \textbf{MCC, random rows} \\
+    \midrule
+    shared4 & A$\rightarrow$B & cross & all & -27.24 $\pm$ 3.01 & -26.48 $\pm$ 3.12 \\
+    shared4 & A$\rightarrow$B & cross & stable & 53.14 $\pm$ 0.36 & 40.05 $\pm$ 1.93 \\
+    shared4 & A$\rightarrow$B & in-dataset & all & 91.32 $\pm$ 0.22 & 91.37 $\pm$ 0.16 \\
+    shared4 & A$\rightarrow$B & in-dataset & stable & 88.24 $\pm$ 0.17 & 88.39 $\pm$ 0.09 \\
+    shared4 & B$\rightarrow$A & cross & all & -13.61 $\pm$ 24.31 & -16.51 $\pm$ 19.92 \\
+    shared4 & B$\rightarrow$A & cross & stable & 35.03 $\pm$ 1.09 & 41.89 $\pm$ 1.60 \\
+    shared4 & B$\rightarrow$A & in-dataset & all & 92.37 $\pm$ 0.06 & 96.32 $\pm$ 0.11 \\
+    shared4 & B$\rightarrow$A & in-dataset & stable & 86.81 $\pm$ 0.02 & 92.45 $\pm$ 0.05 \\
+    shared\_fine & A$\rightarrow$B & cross & all & -2.97 $\pm$ 2.91 & -1.01 $\pm$ 5.27 \\
+    shared\_fine & A$\rightarrow$B & cross & stable & 61.81 $\pm$ 2.04 & 54.00 $\pm$ 3.73 \\
+    shared\_fine & A$\rightarrow$B & in-dataset & all & 97.67 $\pm$ 0.03 & 97.65 $\pm$ 0.05 \\
+    shared\_fine & A$\rightarrow$B & in-dataset & stable & 97.05 $\pm$ 0.03 & 97.05 $\pm$ 0.05 \\
+    shared\_fine & B$\rightarrow$A & cross & all & 85.82 $\pm$ 2.39 & 64.68 $\pm$ 31.36 \\
+    shared\_fine & B$\rightarrow$A & cross & stable & 89.88 $\pm$ 0.65 & 88.74 $\pm$ 0.15 \\
+    shared\_fine & B$\rightarrow$A & in-dataset & all & 93.62 $\pm$ 0.04 & 96.55 $\pm$ 0.13 \\
+    shared\_fine & B$\rightarrow$A & in-dataset & stable & 89.16 $\pm$ 1.03 & 92.08 $\pm$ 0.04 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

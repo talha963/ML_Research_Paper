@@ -1,0 +1,9 @@
+Labels,Variant,Acc.,Macro F1,MCC,Seeds
+shared4,full,86.57 ± 0.08,75.19 ± 0.10,69.33 ± 0.12,3
+shared4,lean,91.53 ± 0.03,80.02 ± 0.17,75.10 ± 0.09,3
+shared4,lean_coral,91.52 ± 0.05,79.85 ± 0.02,75.12 ± 0.18,3
+shared4,lean_stable,84.93 ± 0.08,59.71 ± 0.17,49.82 ± 0.31,3
+shared_fine,full,78.81 ± 0.08,78.00 ± 0.11,72.01 ± 0.09,3
+shared_fine,lean,80.96 ± 0.08,80.07 ± 0.07,74.30 ± 0.11,3
+shared_fine,lean_coral,80.92 ± 0.09,79.89 ± 0.14,74.24 ± 0.12,3
+shared_fine,lean_stable,67.74 ± 0.03,63.65 ± 0.14,55.73 ± 0.04,3

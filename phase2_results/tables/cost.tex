@@ -1,0 +1,16 @@
+\begin{table}[!t]
+  \caption{Median training time per run and prediction time (laptop; XGBoost/CatBoost/DANN on GPU)}
+  \label{tab:cost}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Model} & \textbf{Training (min per run)} & \textbf{Prediction (ms per 10k flows)} \\
+    \midrule
+    AegisGuard (5 models) & 1.17 & 192.6 \\
+    LightGBM & 0.44 & 109.0 \\
+    NN + DANN & 0.96 & 18.6 \\
+    NN + DANN, stable features & 0.95 & 7.6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

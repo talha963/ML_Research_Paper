@@ -1,0 +1,7 @@
+Datasets,Features,Count,Domain AUC
+A-B,common features,39.0,1.000 ± 0.000
+A-B,stable features,27.0,0.963 ± 0.000
+A-C,common features,36.0,1.000 ± 0.000
+A-C,stable features,23.0,0.986 ± 0.000
+B-C,common features,36.0,1.000 ± 0.000
+B-C,stable features,24.0,0.959 ± 0.000

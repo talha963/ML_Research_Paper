@@ -1,0 +1,16 @@
+\begin{table}[!t]
+  \caption{In-dataset results on each dataset's own fine labels, mean $\pm$ std over seeds (test set, \%)}
+  \label{tab:e1_in_dataset}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    \textbf{Dataset} & \textbf{Variant} & \textbf{Classes} & \textbf{Acc.} & \textbf{Macro F1} & \textbf{MCC} & \textbf{Attack classes} & \textbf{Attacks with F1>=0.9} & \textbf{Seeds} \\
+    \midrule
+    CICIoMT2024 & full & 13 & 95.85 $\pm$ 0.01 & 87.25 $\pm$ 0.10 & 95.24 $\pm$ 0.01 & 12 & 8.0 & 3 \\
+    CICIoMT2024 & lean & 13 & 96.01 $\pm$ 0.03 & 88.21 $\pm$ 0.34 & 95.44 $\pm$ 0.03 & 12 & 8.0 & 3 \\
+    CICIoT2023 & full & 28 & 97.43 $\pm$ 0.04 & 61.98 $\pm$ 0.13 & 97.05 $\pm$ 0.04 & 27 & 13.0 & 3 \\
+    CICIoT2023 & lean & 28 & 97.92 $\pm$ 0.02 & 66.33 $\pm$ 0.28 & 97.62 $\pm$ 0.02 & 27 & 13.0 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

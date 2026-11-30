@@ -1,0 +1,72 @@
+\begin{table}[!t]
+  \caption{Stable features refined by adversarial feature removal (domain AUC after removal; LightGBM), mean $\pm$ std (\%)}
+  \label{tab:e14_adversarial_removal}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    \textbf{Labels} & \textbf{Train$\rightarrow$Test} & \textbf{Features} & \textbf{Kept} & \textbf{Domain AUC} & \textbf{Cross MCC} \\
+    \midrule
+    shared4 & A$\rightarrow$B & stable (KS only) & 27.0 & nan & 53.1 $\pm$ 0.4 \\
+    shared4 & A$\rightarrow$B & stable\_adv0.9 & 22.0 & 0.894 & 53.4 $\pm$ 0.2 \\
+    shared4 & A$\rightarrow$B & stable\_adv0.8 & 14.0 & 0.778 & 22.0 $\pm$ 1.7 \\
+    shared4 & A$\rightarrow$B & stable\_adv0.7 & 11.0 & 0.686 & 28.7 $\pm$ 0.5 \\
+    shared4 & A$\rightarrow$B & all\_adv0.8 & 16.0 & 0.773 & 21.5 $\pm$ 0.1 \\
+    shared4 & A$\rightarrow$C & stable (KS only) & 23.0 & nan & 6.1 $\pm$ 3.5 \\
+    shared4 & A$\rightarrow$C & stable\_adv0.9 & 17.0 & 0.873 & 10.2 $\pm$ 0.6 \\
+    shared4 & A$\rightarrow$C & stable\_adv0.8 & 12.0 & 0.784 & 4.9 $\pm$ 4.5 \\
+    shared4 & A$\rightarrow$C & stable\_adv0.7 & 10.0 & 0.638 & 6.1 $\pm$ 0.3 \\
+    shared4 & A$\rightarrow$C & all\_adv0.8 & 12.0 & 0.784 & 4.9 $\pm$ 4.5 \\
+    shared4 & B$\rightarrow$A & stable (KS only) & 27.0 & nan & 35.0 $\pm$ 1.1 \\
+    shared4 & B$\rightarrow$A & stable\_adv0.9 & 22.0 & 0.895 & 41.6 $\pm$ 3.5 \\
+    shared4 & B$\rightarrow$A & stable\_adv0.8 & 13.0 & 0.774 & 35.9 $\pm$ 4.3 \\
+    shared4 & B$\rightarrow$A & stable\_adv0.7 & 11.0 & 0.687 & 52.5 $\pm$ 0.3 \\
+    shared4 & B$\rightarrow$A & all\_adv0.8 & 16.0 & 0.774 & 38.3 $\pm$ 0.5 \\
+    shared4 & B$\rightarrow$C & stable (KS only) & 24.0 & nan & -2.8 $\pm$ 3.1 \\
+    shared4 & B$\rightarrow$C & stable\_adv0.9 & 17.0 & 0.861 & 6.7 $\pm$ 8.8 \\
+    shared4 & B$\rightarrow$C & stable\_adv0.8 & 15.0 & 0.763 & 0.6 $\pm$ 10.5 \\
+    shared4 & B$\rightarrow$C & stable\_adv0.7 & 14.0 & 0.67 & 0.5 $\pm$ 0.1 \\
+    shared4 & B$\rightarrow$C & all\_adv0.8 & 15.0 & 0.755 & -5.6 $\pm$ 0.5 \\
+    shared4 & C$\rightarrow$A & stable (KS only) & 23.0 & nan & 17.8 $\pm$ 8.2 \\
+    shared4 & C$\rightarrow$A & stable\_adv0.9 & 17.0 & 0.874 & 7.2 $\pm$ 1.2 \\
+    shared4 & C$\rightarrow$A & stable\_adv0.8 & 12.0 & 0.782 & 3.1 $\pm$ 9.4 \\
+    shared4 & C$\rightarrow$A & stable\_adv0.7 & 10.0 & 0.62 & 5.3 $\pm$ 0.2 \\
+    shared4 & C$\rightarrow$A & all\_adv0.8 & 12.0 & 0.782 & 3.1 $\pm$ 9.4 \\
+    shared4 & C$\rightarrow$B & stable (KS only) & 24.0 & nan & 8.6 $\pm$ 0.7 \\
+    shared4 & C$\rightarrow$B & stable\_adv0.9 & 20.0 & 0.889 & 20.3 $\pm$ 4.2 \\
+    shared4 & C$\rightarrow$B & stable\_adv0.8 & 15.0 & 0.762 & 1.3 $\pm$ 0.2 \\
+    shared4 & C$\rightarrow$B & stable\_adv0.7 & 14.0 & 0.671 & 1.7 $\pm$ 0.0 \\
+    shared4 & C$\rightarrow$B & all\_adv0.8 & 15.0 & 0.759 & 1.4 $\pm$ 0.3 \\
+    shared\_fine & A$\rightarrow$B & stable (KS only) & 27.0 & nan & 61.8 $\pm$ 2.0 \\
+    shared\_fine & A$\rightarrow$B & stable\_adv0.9 & 22.0 & 0.894 & 70.1 $\pm$ 0.8 \\
+    shared\_fine & A$\rightarrow$B & stable\_adv0.8 & 14.0 & 0.778 & 51.9 $\pm$ 4.6 \\
+    shared\_fine & A$\rightarrow$B & stable\_adv0.7 & 11.0 & 0.686 & 53.0 $\pm$ 0.0 \\
+    shared\_fine & A$\rightarrow$B & all\_adv0.8 & 16.0 & 0.773 & 49.2 $\pm$ 0.0 \\
+    shared\_fine & A$\rightarrow$C & stable (KS only) & 23.0 & nan & 14.4 $\pm$ 1.7 \\
+    shared\_fine & A$\rightarrow$C & stable\_adv0.9 & 17.0 & 0.873 & 3.6 $\pm$ 2.1 \\
+    shared\_fine & A$\rightarrow$C & stable\_adv0.8 & 12.0 & 0.784 & 0.2 $\pm$ 1.7 \\
+    shared\_fine & A$\rightarrow$C & stable\_adv0.7 & 10.0 & 0.638 & 6.2 $\pm$ 0.9 \\
+    shared\_fine & A$\rightarrow$C & all\_adv0.8 & 12.0 & 0.784 & 0.2 $\pm$ 1.7 \\
+    shared\_fine & B$\rightarrow$A & stable (KS only) & 27.0 & nan & 89.9 $\pm$ 0.6 \\
+    shared\_fine & B$\rightarrow$A & stable\_adv0.9 & 22.0 & 0.895 & 91.3 $\pm$ 1.6 \\
+    shared\_fine & B$\rightarrow$A & stable\_adv0.8 & 13.0 & 0.774 & 61.7 $\pm$ 0.8 \\
+    shared\_fine & B$\rightarrow$A & stable\_adv0.7 & 11.0 & 0.687 & 69.0 $\pm$ 0.2 \\
+    shared\_fine & B$\rightarrow$A & all\_adv0.8 & 16.0 & 0.774 & 61.1 $\pm$ 0.3 \\
+    shared\_fine & B$\rightarrow$C & stable (KS only) & 24.0 & nan & 22.4 $\pm$ 1.2 \\
+    shared\_fine & B$\rightarrow$C & stable\_adv0.9 & 17.0 & 0.861 & 24.4 $\pm$ 1.0 \\
+    shared\_fine & B$\rightarrow$C & stable\_adv0.8 & 15.0 & 0.763 & 20.7 $\pm$ 1.0 \\
+    shared\_fine & B$\rightarrow$C & stable\_adv0.7 & 14.0 & 0.67 & 17.5 $\pm$ 0.5 \\
+    shared\_fine & B$\rightarrow$C & all\_adv0.8 & 15.0 & 0.755 & 20.2 $\pm$ 0.4 \\
+    shared\_fine & C$\rightarrow$A & stable (KS only) & 23.0 & nan & 76.9 $\pm$ 0.4 \\
+    shared\_fine & C$\rightarrow$A & stable\_adv0.9 & 17.0 & 0.874 & 4.7 $\pm$ 0.4 \\
+    shared\_fine & C$\rightarrow$A & stable\_adv0.8 & 12.0 & 0.782 & 5.8 $\pm$ 1.0 \\
+    shared\_fine & C$\rightarrow$A & stable\_adv0.7 & 10.0 & 0.62 & 1.2 $\pm$ 0.1 \\
+    shared\_fine & C$\rightarrow$A & all\_adv0.8 & 12.0 & 0.782 & 5.8 $\pm$ 1.0 \\
+    shared\_fine & C$\rightarrow$B & stable (KS only) & 24.0 & nan & 55.8 $\pm$ 1.0 \\
+    shared\_fine & C$\rightarrow$B & stable\_adv0.9 & 20.0 & 0.889 & 68.4 $\pm$ 5.5 \\
+    shared\_fine & C$\rightarrow$B & stable\_adv0.8 & 15.0 & 0.762 & 61.6 $\pm$ 0.1 \\
+    shared\_fine & C$\rightarrow$B & stable\_adv0.7 & 14.0 & 0.671 & 60.7 $\pm$ 0.5 \\
+    shared\_fine & C$\rightarrow$B & all\_adv0.8 & 15.0 & 0.759 & 60.8 $\pm$ 1.2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

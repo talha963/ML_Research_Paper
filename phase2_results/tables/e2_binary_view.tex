@@ -1,0 +1,20 @@
+\begin{table}[!t]
+  \caption{Benign vs.\ attack view of the 4-family models (\%)}
+  \label{tab:e2_binary_view}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    \textbf{Train$\rightarrow$Test} & \textbf{Variant} & \textbf{Setting} & \textbf{Acc.} & \textbf{MCC} & \textbf{Benign FAR} & \textbf{Attack det.} & \textbf{Seeds} \\
+    \midrule
+    A$\rightarrow$B & full & cross & 83.87 $\pm$ 0.64 & 17.88 $\pm$ 10.50 & 95.07 $\pm$ 3.80 & 99.96 $\pm$ 0.01 & 3 \\
+    A$\rightarrow$B & full & in-dataset & 98.87 $\pm$ 0.02 & 84.35 $\pm$ 0.37 & 11.73 $\pm$ 0.73 & 99.26 $\pm$ 0.01 & 3 \\
+    A$\rightarrow$B & lean & cross & 83.41 $\pm$ 0.54 & 10.69 $\pm$ 9.34 & 97.31 $\pm$ 3.19 & 99.86 $\pm$ 0.05 & 3 \\
+    A$\rightarrow$B & lean & in-dataset & 98.94 $\pm$ 0.02 & 85.24 $\pm$ 0.37 & 11.53 $\pm$ 0.71 & 99.33 $\pm$ 0.01 & 3 \\
+    B$\rightarrow$A & full & cross & 96.44 $\pm$ 0.04 & 16.23 $\pm$ 7.27 & 94.23 $\pm$ 4.37 & 99.83 $\pm$ 0.12 & 3 \\
+    B$\rightarrow$A & full & in-dataset & 95.80 $\pm$ 0.01 & 84.49 $\pm$ 0.03 & 22.20 $\pm$ 0.13 & 99.47 $\pm$ 0.02 & 3 \\
+    B$\rightarrow$A & lean & cross & 96.58 $\pm$ 0.17 & 26.31 $\pm$ 20.21 & 82.25 $\pm$ 16.13 & 99.53 $\pm$ 0.43 & 3 \\
+    B$\rightarrow$A & lean & in-dataset & 96.01 $\pm$ 0.03 & 85.33 $\pm$ 0.11 & 21.91 $\pm$ 0.23 & 99.66 $\pm$ 0.01 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

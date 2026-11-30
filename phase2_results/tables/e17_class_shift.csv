@@ -1,0 +1,7 @@
+Datasets,Common features,Shifted overall (KS>=0.25),... also shifted within classes,Stable overall but shifted within classes
+A-B,39,12,12,8
+A-C,36,12,12,6
+A-D,21,8,8,4
+B-C,36,12,12,5
+B-D,21,8,8,3
+C-D,21,6,6,2

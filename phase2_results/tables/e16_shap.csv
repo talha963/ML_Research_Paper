@@ -1,0 +1,9 @@
+Train->Test,Features,Explained rows,Shifted-feature share (%),Top-3 features
+A->B,all,source,74.1 ± 0.7,"Number, AVG, IAT"
+A->B,all,target,90.0 ± 0.4,"Number, Min, Tot sum"
+A->B,stable,source,0.0 ± 0.0,"ack_flag_number, syn_count, UDP"
+A->B,stable,target,0.0 ± 0.0,"ack_flag_number, Time_To_Live, syn_count"
+B->A,all,source,75.4 ± 0.1,"IAT, Number, Tot size"
+B->A,all,target,87.1 ± 0.2,"Tot size, Number, IAT"
+B->A,stable,source,0.0 ± 0.0,"ack_flag_number, Time_To_Live, fin_count"
+B->A,stable,target,0.0 ± 0.0,"Std, ack_flag_number, fin_count"

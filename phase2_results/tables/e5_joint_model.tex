@@ -1,0 +1,20 @@
+\begin{table}[!t]
+  \caption{One joint detector trained on both datasets, mean $\pm$ std over seeds (\%)}
+  \label{tab:e5_joint_model}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrrrrr@{}}
+    \toprule
+    \textbf{Labels} & \textbf{Variant} & \textbf{Test set} & \textbf{Classes (joint)} & \textbf{Acc.} & \textbf{Macro F1} & \textbf{MCC} & \textbf{Attack classes in test} & \textbf{Attacks with F1>=0.9} & \textbf{Seeds} \\
+    \midrule
+    family & full & CICIoMT2024 & 8 & 96.70 $\pm$ 0.01 & 84.91 $\pm$ 0.04 & 95.25 $\pm$ 0.02 & 4 & 3.0 & 3 \\
+    family & full & CICIoT2023 & 8 & 98.49 $\pm$ 0.03 & 66.46 $\pm$ 0.32 & 94.34 $\pm$ 0.11 & 6 & 2.0 & 3 \\
+    family & lean & CICIoMT2024 & 8 & 96.63 $\pm$ 0.08 & 85.11 $\pm$ 0.16 & 95.13 $\pm$ 0.13 & 4 & 3.0 & 3 \\
+    family & lean & CICIoT2023 & 8 & 98.76 $\pm$ 0.02 & 71.48 $\pm$ 0.90 & 95.33 $\pm$ 0.07 & 6 & 2.0 & 3 \\
+    unified & full & CICIoMT2024 & 31 & 95.12 $\pm$ 0.15 & 82.68 $\pm$ 0.81 & 94.41 $\pm$ 0.17 & 12 & 7.0 & 3 \\
+    unified & full & CICIoT2023 & 31 & 97.64 $\pm$ 0.05 & 62.36 $\pm$ 0.36 & 97.29 $\pm$ 0.05 & 27 & 13.0 & 3 \\
+    unified & lean & CICIoMT2024 & 31 & 95.78 $\pm$ 0.15 & 85.34 $\pm$ 0.48 & 95.16 $\pm$ 0.17 & 12 & 7.0 & 3 \\
+    unified & lean & CICIoT2023 & 31 & 97.90 $\pm$ 0.01 & 66.13 $\pm$ 1.02 & 97.59 $\pm$ 0.01 & 27 & 13.0 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

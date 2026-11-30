@@ -1,0 +1,21 @@
+Labels,Train->Test,Method,Round,Acc.,Macro F1,MCC,Seeds
+shared4,A->B,cluster_self_train,1,67.99 ± 0.10,44.44 ± 1.11,49.38 ± 0.61,3
+shared4,A->B,cluster_self_train,2,67.44 ± 0.25,42.54 ± 2.27,48.50 ± 0.22,3
+shared4,A->B,harmonised,0,70.77 ± 0.17,51.03 ± 1.79,53.14 ± 0.36,3
+shared4,A->B,self_train,1,70.39 ± 0.36,48.96 ± 0.51,52.69 ± 0.67,3
+shared4,A->B,self_train,2,69.50 ± 1.38,46.78 ± 3.76,51.51 ± 2.24,3
+shared4,B->A,cluster_self_train,1,85.04 ± 0.34,28.19 ± 1.61,11.43 ± 2.06,3
+shared4,B->A,cluster_self_train,2,84.82 ± 0.24,27.65 ± 1.69,9.68 ± 1.36,3
+shared4,B->A,harmonised,0,84.95 ± 0.28,36.83 ± 0.79,35.03 ± 1.09,3
+shared4,B->A,self_train,1,84.87 ± 0.13,36.82 ± 0.67,35.40 ± 0.79,3
+shared4,B->A,self_train,2,84.67 ± 0.17,37.85 ± 0.72,34.65 ± 0.50,3
+shared_fine,A->B,cluster_self_train,1,66.55 ± 3.47,48.57 ± 4.46,61.75 ± 5.05,3
+shared_fine,A->B,cluster_self_train,2,65.33 ± 4.18,46.81 ± 5.96,60.42 ± 5.92,3
+shared_fine,A->B,harmonised,0,66.82 ± 1.11,48.89 ± 2.38,61.81 ± 2.04,3
+shared_fine,A->B,self_train,1,74.61 ± 5.11,53.92 ± 2.46,70.34 ± 5.54,3
+shared_fine,A->B,self_train,2,74.69 ± 4.70,53.95 ± 0.89,71.04 ± 4.18,3
+shared_fine,B->A,cluster_self_train,1,85.90 ± 0.57,42.25 ± 0.96,82.22 ± 0.88,3
+shared_fine,B->A,cluster_self_train,2,84.03 ± 0.59,40.53 ± 0.64,79.90 ± 0.57,3
+shared_fine,B->A,harmonised,0,91.94 ± 0.50,47.92 ± 0.79,89.88 ± 0.65,3
+shared_fine,B->A,self_train,1,92.15 ± 0.73,47.68 ± 0.82,90.18 ± 0.94,3
+shared_fine,B->A,self_train,2,92.09 ± 0.75,47.47 ± 1.10,90.11 ± 0.97,3

@@ -1,0 +1,20 @@
+\begin{table}[!t]
+  \caption{How easily a classifier tells CIC-IoT 2023 rows from CIC-IoMT 2024 rows (0.5 = indistinguishable)}
+  \label{tab:e10_domain_classifier}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Features} & \textbf{Count} & \textbf{Domain AUC} & \textbf{Domain acc. (\%)} & \textbf{Most telling features (seed 1)} \\
+    \midrule
+    all features & 39.0 & 1.000 $\pm$ 0.000 & 100.0 & IAT;Rate;Tot sum;Header\_Length;Number \\
+    KS < 0.10 & 14.0 & 0.867 $\pm$ 0.020 & 77.9 & Std;psh\_flag\_number;syn\_flag\_number;ICMP;fin\_flag\_number \\
+    KS < 0.15 & 23.0 & 0.930 $\pm$ 0.001 & 84.7 & Std;ICMP;HTTPS;psh\_flag\_number;ack\_flag\_number \\
+    KS < 0.20 & 25.0 & 0.949 $\pm$ 0.000 & 87.2 & Std;Time\_To\_Live;Protocol Type;psh\_flag\_number;HTTPS \\
+    KS < 0.25 & 27.0 & 0.963 $\pm$ 0.000 & 89.5 & Std;Time\_To\_Live;Protocol Type;psh\_flag\_number;syn\_count \\
+    KS < 0.30 & 28.0 & 0.964 $\pm$ 0.000 & 89.7 & Std;Time\_To\_Live;Protocol Type;rst\_count;syn\_count \\
+    KS < 0.40 & 30.0 & 0.966 $\pm$ 0.000 & 89.9 & Time\_To\_Live;Protocol Type;HTTPS;Variance;Std \\
+    KS < 0.50 & 30.0 & 0.966 $\pm$ 0.000 & 89.9 & Time\_To\_Live;Protocol Type;HTTPS;Variance;Std \\
+    \bottomrule
+  \end{tabular}
+\end{table}

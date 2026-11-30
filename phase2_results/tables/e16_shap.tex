@@ -1,0 +1,20 @@
+\begin{table}[!t]
+  \caption{Share of SHAP attribution on the 12 shifted features (LightGBM, 4 families, mean $\pm$ std over seeds)}
+  \label{tab:e16_shap}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Train$\rightarrow$Test} & \textbf{Features} & \textbf{Explained rows} & \textbf{Shifted-feature share (\%)} & \textbf{Top-3 features} \\
+    \midrule
+    A$\rightarrow$B & all & source & 74.1 $\pm$ 0.7 & Number, AVG, IAT \\
+    A$\rightarrow$B & all & target & 90.0 $\pm$ 0.4 & Number, Min, Tot sum \\
+    A$\rightarrow$B & stable & source & 0.0 $\pm$ 0.0 & ack\_flag\_number, syn\_count, UDP \\
+    A$\rightarrow$B & stable & target & 0.0 $\pm$ 0.0 & ack\_flag\_number, Time\_To\_Live, syn\_count \\
+    B$\rightarrow$A & all & source & 75.4 $\pm$ 0.1 & IAT, Number, Tot size \\
+    B$\rightarrow$A & all & target & 87.1 $\pm$ 0.2 & Tot size, Number, IAT \\
+    B$\rightarrow$A & stable & source & 0.0 $\pm$ 0.0 & ack\_flag\_number, Time\_To\_Live, fin\_count \\
+    B$\rightarrow$A & stable & target & 0.0 $\pm$ 0.0 & Std, ack\_flag\_number, fin\_count \\
+    \bottomrule
+  \end{tabular}
+\end{table}

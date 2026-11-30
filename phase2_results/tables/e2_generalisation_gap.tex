@@ -1,0 +1,20 @@
+\begin{table}[!t]
+  \caption{Generalisation gap: MCC in-dataset minus MCC cross-dataset (percentage points)}
+  \label{tab:e2_generalisation_gap}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    \textbf{Labels} & \textbf{Train$\rightarrow$Test} & \textbf{Variant} & \textbf{MCC drop (pp)} \\
+    \midrule
+    shared4 & A$\rightarrow$B & full & 116.7 $\pm$ 1.3 \\
+    shared4 & A$\rightarrow$B & lean & 118.6 $\pm$ 3.2 \\
+    shared4 & B$\rightarrow$A & full & 87.5 $\pm$ 2.4 \\
+    shared4 & B$\rightarrow$A & lean & 106.0 $\pm$ 24.3 \\
+    shared\_fine & A$\rightarrow$B & full & 70.8 $\pm$ 19.2 \\
+    shared\_fine & A$\rightarrow$B & lean & 100.6 $\pm$ 2.9 \\
+    shared\_fine & B$\rightarrow$A & full & 36.8 $\pm$ 4.5 \\
+    shared\_fine & B$\rightarrow$A & lean & 7.8 $\pm$ 2.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
