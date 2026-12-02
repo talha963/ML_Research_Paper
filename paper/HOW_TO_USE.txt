@@ -1,0 +1,9 @@
+Group 39 - Phase 2 research paper (IEEE, 8 pages incl. references)
+
+1. overleaf.com -> New Project -> Upload Project -> this zip. Compiler: pdfLaTeX. Compile twice.
+2. Read it together and edit anything you would say differently - you must be able to defend every sentence.
+3. Before submitting:
+   - references.bib: check entries marked "% VERIFY" (incl. the two new TON_IoT papers).
+   - Declarations: add your GitHub link, adjust "Author contribution", keep the "Use of AI tools" statement.
+   - Keep it within 8 pages if you add text.
+4. Every number comes from phase2_results/tables (seeds 42, 7, 123), E1-E16.

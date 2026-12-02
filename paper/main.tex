@@ -1,0 +1,622 @@
+%% ============================================================================
+%% Group 39 - Phase 2 research paper (IEEE journal layout, same style as the Phase 4 paper)
+%% Talha Habib (24I-0029), Abdul Ghafoor (24I-0118) - FAST-NUCES Islamabad
+%% Compile with pdfLaTeX (Overleaf default): main.tex + references.bib + figures/
+%% Every number in this file comes from phase2_results/tables (seeds 42, 7, 123).
+%% ============================================================================
+\documentclass[journal]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{balance}
+\usepackage{cite}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{stfloats}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{hyperref}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=*,itemsep=1pt,topsep=3pt}
+\newcommand{\pmv}[1]{{\scriptsize$\pm$#1}}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,
+  pdftitle={Same Name, Different Meaning},pdfauthor={Talha Habib, Abdul Ghafoor}}
+
+\begin{document}
+
+\title{Same Name, Different Meaning: A Cross-Dataset Evaluation of AegisGuard and Label-Free
+Feature Selection for IoT Intrusion Detection}
+
+\author{Talha Habib and Abdul Ghafoor%
+\thanks{The authors are with the FAST School of Computing, National University of Computer and
+Emerging Sciences (FAST-NUCES), Islamabad, Pakistan (e-mail: i240029@isb.nu.edu.pk;
+i240118@isb.nu.edu.pk). Course: Machine Learning, Instructor: Ahmed Raza, Group~39.}}
+
+\markboth{Habib and Ghafoor: Same Name, Different Meaning}{Habib and Ghafoor: Same Name, Different Meaning}
+
+\maketitle
+
+%% ================================================================ abstract
+\begin{abstract}
+IoT intrusion detection models often report accuracy rates of 97--99\%, but these results are usually obtained using random splits from a single dataset. This raises an important question: do these models maintain their performance when evaluated on data from a different network? To investigate this, we re-implement the AegisGuard pipeline and evaluate it alongside nine other learning models across four datasets: CIC-IoT~2023, CIC-IoMT~2024, CIC IoT-DIAD~2024, and TON\_IoT. The first three datasets come from the same institute, while TON\_IoT was collected by a different research lab. All experiments use three random seeds and paired statistical tests.
+
+Within individual datasets, the models achieve Matthews correlation coefficient (MCC) scores between 0.91 and 0.98. However, their performance drops sharply when tested across datasets. In one case, the MCC falls to $-0.26$ when transferring from CIC-IoT~2023 to CIC-IoMT~2024. The models also classify 94--97\% of benign network flows as attacks. Our analysis reveals a possible explanation: 12 out of the 39 features shared by the two datasets have identical names but represent different meanings. These features account for 75\% of the models' SHAP attribution.
+
+To address this issue, we select features based on how closely their distributions match in unlabelled data, using a Kolmogorov--Smirnov statistic threshold below 0.25. This approach increases cross-dataset MCC from $-0.27$ to $0.53$ and improves performance in 117 out of 120 learner/setting pairs ($p=5\times10^{-21}$). It also outperforms CORAL and importance weighting in all 12 paired comparisons, while achieving results comparable to a domain-adversarial neural network (DANN).
+
+However, this approach has limitations. When different feature extractors are used, as in DIAD and TON\_IoT, only protocol and flag features remain comparable. In these cases, none of the label-free methods provides reliable transfer performance. Using just 1\% of labelled target data, however, restores MCC to 0.86--0.89.
+
+These findings show that high accuracy on a single dataset does not necessarily indicate that an intrusion detection model is ready for real-world deployment.
+\end{abstract}
+\begin{IEEEkeywords}
+Intrusion detection, Internet of Things, dataset shift, domain adaptation, feature selection, CIC-IoT 2023.
+\end{IEEEkeywords}
+
+%% ================================================================ I
+\section{Introduction}
+\IEEEPARstart{I}{oT} and Internet of Medical Things (IoMT) devices are widely used because they are relatively inexpensive and easy to deploy. Security is often a secondary consideration during the development of these devices, leaving them exposed to attacks such as flooding, botnets, reconnaissance scans and spoofing. Network intrusion detection systems (NIDS) are commonly used to identify and respond to such threats. The availability of public datasets, including CIC-IoT~2023~\cite{neto2023ciciot} and CIC-IoMT~2024~\cite{dadkhah2024ciciomt}, has made it easier to develop machine-learning-based intrusion detectors. Recent approaches, such as AegisGuard~\cite{aegisguard2025}, have reported accuracy levels close to 99.7\%.
+
+Despite these reported results, performance on a random test split does not necessarily indicate how well a detector will generalise to an unfamiliar network. Three issues make these results difficult to interpret in a deployment setting. First, most models are trained and evaluated using random splits of the same dataset. Consequently, the training and testing data often share the same testbed, traffic-generation tools and capture period. This differs from real-world deployment, where a detector trained on one network may encounter traffic from an entirely different environment. Second, accuracy can be misleading when datasets contain a large number of flooding attacks. A model may achieve a high score while still incorrectly classifying a substantial proportion of benign network traffic as malicious. Third, studies do not always examine which features are responsible for the reported performance. Rather than learning attack-specific behaviour, a model may rely on patterns introduced by the data collection environment. This is known as shortcut learning~\cite{geirhos2020shortcut}. These concerns have been discussed in the broader security literature~\cite{sommer2010outside,arp2022dos} and in studies examining intrusion detection datasets~\cite{engelen2021troubleshooting,cantone2024cross,layeghy2022generalisability}. However, they have received less attention in the context of recent IoT and IoMT intrusion detection pipelines.
+
+We evaluate AegisGuard on networks excluded from its training data and investigate the factors responsible for any resulting performance degradation. We also examine whether the problem can be addressed without using labelled data from the target network. The main contributions of this work are as follows:
+
+\begin{itemize}
+\item A cross-dataset evaluation of AegisGuard across three CIC datasets with aligned labels, using three random seeds and paired statistical tests. The evaluation shows that an in-dataset MCC of 0.91 drops to $-0.26$ during cross-dataset testing, even though accuracy in a benign-versus-attack setting may still appear acceptable.
+
+\item A feature-level analysis of the differences between datasets. We identify 12 out of 39 shared features with substantial distributional differences, including the two features on which AegisGuard relies most heavily. The datasets can also be completely separated based on their features, achieving an AUC of 1.000.
+
+\item A label-free stable-feature selection method that improves cross-dataset performance across ten learners, with improvements in 117 out of 120 learner/setting pairs. The method outperforms CORAL~\cite{sun2016coral} and importance weighting~\cite{bickel2009discriminative} in every paired comparison. Its performance is also comparable to, and in some settings improves upon, the deep DANN baseline~\cite{ganin2016dann}.
+
+\item An evaluation of the method's limitations using TON\_IoT, a dataset collected by a different research lab. When feature extraction differs between datasets, none of the evaluated label-free methods achieves reliable transfer performance. In contrast, using just 1\% labelled target data restores performance, while increasing the amount of training data alone does not solve the problem.
+
+\item The release of a seeded code package that allows all tables and figures presented in this paper to be reproduced.
+\end{itemize}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related} reviews the related work, while Section~\ref{sec:gap} explains the research gap and research questions. Section~\ref{sec:method} presents the proposed methodology, followed by the experimental setup in Section~\ref{sec:setup}. The results are presented in Section~\ref{sec:results}, followed by a comparison with the base paper in Section~\ref{sec:compare} and an ablation study in Section~\ref{sec:ablation}. Section~\ref{sec:discussion} discusses the findings, Section~\ref{sec:limits} describes the study's limitations, and Section~\ref{sec:conclusion} concludes the paper.
+
+%% ================================================================ II
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Machine-learning intrusion detection on CIC datasets}
+CIC-IoT~2023 was developed using traffic collected from a testbed containing 105 IoT devices and covering 33 attacks across seven categories. The dataset was also released with benchmark results for several machine-learning classifiers~\cite{neto2023ciciot}. CIC-IoMT~2024 follows a similar approach but focuses on healthcare devices communicating through Wi-Fi, MQTT and Bluetooth~\cite{dadkhah2024ciciomt}. CIC IoT-DIAD~2024, on the other hand, focuses on device identification and anomaly detection~\cite{diad2024}.
+
+AegisGuard~\cite{aegisguard2025} combines several techniques to improve intrusion detection performance. Its pipeline includes four stages of class balancing using SMOTE~\cite{chawla2002smote}, edited nearest neighbours~\cite{wilson1972enn} and ADASYN~\cite{he2008adasyn}. It also uses a trust-weighted, ``quantum-inspired'' feature scoring method, five tree-based ensemble models and soft voting. The authors report an accuracy of approximately 99.7\%. However, like many other intrusion detection approaches~\cite{mohamadi2024cnn}, its evaluation is based on training and testing within a single dataset.
+
+\subsection{Cross-dataset evaluation of intrusion detectors}
+The problem of evaluating security models on data that differs from their deployment environment has been discussed for many years. Sommer and Paxson~\cite{sommer2010outside} highlighted that training data often fails to represent the network where a model will eventually be deployed. Later studies identified sampling bias and spurious correlations as common challenges in applying machine learning to security~\cite{arp2022dos}. They also emphasized the need for evaluation methods that better reflect real deployment conditions~\cite{apruzzese2023sok}. Similarly, Engelen et al.~\cite{engelen2021troubleshooting} identified problems related to feature extraction and labelling in the CIC-IDS2017 dataset.
+
+Several studies have also examined how intrusion detectors perform when the training and testing data come from different datasets. Their findings consistently show a significant drop in performance. For example, accuracy falls below 40\% when transferring between UNSW-NB15 and TON\_IoT~\cite{hossain2026generalisation}. Federated intrusion detectors have reported macro-F1 reductions of up to 30 percentage points across Edge-IIoTset, CIC-IoT~2023 and TII-SSRC-23~\cite{bilal2026federated}. Similarly, leave-one-dataset-out experiments across five botnet datasets report mean F1 scores between 0.39 and 0.47~\cite{bhilwarawala2026bridge}. Other work has identified the use of port-category shortcuts in lightweight IIoT intrusion detection models~\cite{hakim2026crossdomain}. Related findings are also discussed in~\cite{cantone2024cross,layeghy2022generalisability}.
+
+Some studies have found that combining multiple datasets during training can improve performance on unseen data~\cite{bilal2026federated,quaye2025aipowered}. Another issue is the difference in feature extraction methods across datasets. Since the same feature name may represent different measurements depending on how it was extracted, Sarhan et al. converted multiple datasets into a common NetFlow feature representation to make cross-dataset evaluation more consistent~\cite{sarhan2020netflow,sarhan2022standard}. Despite these efforts, existing studies have not evaluated pipelines such as AegisGuard in this setting, examined which shared features change meaning across datasets, or systematically compared label-free methods for addressing this problem.
+
+\subsection{Domain adaptation}
+Domain adaptation aims to improve a model's performance on a target domain by using labelled data from a source domain and unlabelled data from the target domain. Several methods have been developed for this purpose. Importance weighting adjusts the contribution of source examples using an estimate of the ratio $p(\text{target}\mid x)/p(\text{source}\mid x)$~\cite{bickel2009discriminative}. CORAL reduces differences between domains by aligning their second-order feature statistics~\cite{sun2016coral}. Adversarial approaches, such as DANN, learn feature representations that make it difficult for a domain classifier to distinguish between the source and target domains~\cite{ganin2016dann}. DI-NIDS applies a similar approach to intrusion detection using NetFlow datasets~\cite{layeghy2022dinids}. A broader overview of domain adaptation techniques is provided in~\cite{kheddar2023dtl}.
+
+Although these methods use different strategies, they generally rely on an important assumption: a feature should represent the same underlying quantity in both domains, even if its statistical distribution changes. However, this assumption may not hold when IoT intrusion datasets are generated using different feature extraction processes. Whether this issue affects cross-dataset transfer in IoT intrusion detection has not yet been adequately investigated.
+
+\subsection{Positioning of this work}
+This study does not introduce a new intrusion detection model. Instead, it addresses gaps in the evaluation of existing approaches. We evaluate a published pipeline across different datasets using aligned labels, ten learners, three random seeds and paired statistical tests. We then investigate the reasons behind its performance drop at the feature level and evaluate a simple label-free approach to reduce the problem. Finally, we examine the conditions under which this approach no longer provides reliable transfer performance.
+
+%% ================================================================ III
+\section{Research Gap and Problem Formulation}
+\label{sec:gap}
+
+\subsection{Research gap}
+Existing IoT and IoMT intrusion detection models, including AegisGuard~\cite{aegisguard2025}, are generally evaluated using random splits of the same dataset on which they are trained. As a result, it remains unclear whether these models can maintain their performance when applied to traffic collected from a different network. Another concern is that when performance drops, the reasons behind this change are rarely investigated at the feature level. It is also not clear whether such performance losses can be reduced without using labelled data from the target network. During our Phase~1 reproduction of AegisGuard, we identified cross-dataset generalisation as a key research problem. This study focuses on addressing that problem through cross-dataset evaluation, feature-level analysis and label-free adaptation.
+
+\subsection{Problem formulation}
+Let $\mathcal S$ represent a labelled source dataset and $\mathcal T$ represent a target dataset. Both datasets share a set of features $F$ and a set of labels $Y$. A detector $h$ is trained using only the source dataset $\mathcal S$. Its performance is then evaluated on held-out samples from both datasets: the source test set for in-dataset evaluation and the target test set for cross-dataset evaluation.
+
+Let $\text{MCC}(h;\mathcal D)$ represent the Matthews correlation coefficient achieved by detector $h$ on a test dataset $\mathcal D$. The difference between its in-dataset and cross-dataset performance is defined as the generalisation gap:
+
+\begin{equation}
+\Delta(h)=\text{MCC}(h;\mathcal S_{\text{test}})-\text{MCC}(h;\mathcal T_{\text{test}}).
+\label{eq:gap}
+\end{equation}
+
+A larger positive value of $\Delta(h)$ indicates a greater reduction in performance when the detector is applied to the target dataset. In the label-free setting, unlabelled training samples from $\mathcal T$ can also be used to adapt the detector. However, target labels are kept separate and are used only to evaluate the final predictions.
+
+\subsection{Research questions and objectives}
+This study is guided by the following research questions:
+
+\begin{itemize}
+\item \textbf{RQ1:} How much does AegisGuard's performance decrease when it is evaluated on a different network, and how much does each stage (class balancing, feature selection and ensemble learning) contribute to this change?
+
+\item \textbf{RQ2:} Which features are responsible for the loss in cross-dataset performance?
+
+\item \textbf{RQ3:} Can label-free adaptation methods improve cross-dataset performance, and how does stable-feature selection compare with established domain adaptation techniques?
+
+\item \textbf{RQ4:} Do these findings remain consistent across ten different learners, a third dataset with a different feature extractor, experiments using a small number of target labels, and experiments with additional training data?
+\end{itemize}
+
+\subsection{Assumptions and scope}
+The proposed evaluation assumes that the source and target datasets share a set of attack labels and a set of features with matching names. For label-free experiments, only unlabelled target samples are available during adaptation. Target labels are kept separate and are used only to evaluate the final predictions.
+%% ================================================================ IV
+\section{Proposed Methodology}
+\label{sec:method}
+
+The proposed methodology provides an evaluation framework for the base-paper detector, as illustrated in Fig.~\ref{fig:arch}. First, the datasets are aligned using a common set of features and labels. Each method is then trained using data from a source dataset and evaluated on both the test split of that dataset and the test split of another dataset. Compared with the base paper, this study introduces three main components: a cross-dataset evaluation protocol with aligned labels, a feature-level analysis of dataset shift, and a label-free stable-feature selection method.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 5mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=1.6cm, text width=2.35cm, fill=#1},
+  box/.default=gray!6, arr/.style={-{Stealth[length=2mm]}, semithick}]
+\node[box=blue!6]   (data) {\textbf{1 Datasets}\\A: CIC-IoT 2023\\B: CIC-IoMT 2024\\C: CIC IoT-DIAD 2024};
+\node[box, right=of data] (align) {\textbf{2 Alignment}\\39 canonical features\\(C: mapped from CICFlowMeter)\\4 families / 10 techniques};
+\node[box=orange!8, right=of align] (diag) {\textbf{3 Shift diagnosis}\\KS statistic per feature\\domain classifier (AUC)\\unlabelled rows only};
+\node[box=green!8, right=of diag] (methods) {\textbf{4 Methods}\\AegisGuard, LightGBM\\stable features (ours)\\CORAL, imp.\ weighting,\\scaling, self-training};
+\node[box, right=of methods] (learn) {\textbf{5 Learners}\\5 AegisGuard trees\\+ DT, LR, k-NN,\\NB, MLP};
+\node[box=red!6, right=of learn] (eval) {\textbf{6 Evaluation}\\in-dataset \& cross-dataset\\MCC, macro F1, FAR\\3 seeds, Wilcoxon};
+\foreach \a/\b in {data/align, align/diag, diag/methods, methods/learn, learn/eval} \draw[arr] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Evaluation framework. Each (method, learner, direction, label set, seed) combination is trained using the source training split and evaluated on the source and target test splits. Target labels and target test rows are excluded from training, tuning and model selection.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Baseline detector (base paper)}
+The baseline used in this study is our Phase~1 re-implementation of AegisGuard~\cite{aegisguard2025}. Its preprocessing pipeline includes median imputation, a $\log(1+x)$ transformation for non-negative features with skewness above 3, and min--max scaling. Class balancing is performed in four stages: capping, SMOTE, ENN and ADASYN. The pipeline then applies a trust-weighted feature scoring method that retains 46\% of the features.
+
+For classification, we use five tree-based ensemble models: Random Forest~\cite{breiman2001rf}, Extra Trees~\cite{geurts2006extra}, LightGBM~\cite{ke2017lightgbm}, XGBoost~\cite{chen2016xgboost} and CatBoost~\cite{prokhorenkova2018catboost}. Their predictions are combined through soft voting. Model selection is performed using validation data, with accuracy minus twice the macro false-positive rate as the selection criterion. We also include a \emph{lean} variant consisting of a single LightGBM model trained on all features, without class balancing or feature selection. This was the best-performing simple configuration in our Phase~1 ablation study.
+
+\subsection{Label alignment}
+The datasets use different names for attacks and do not contain exactly the same attack categories. To make a fair comparison possible, we define two label sets that contain the classes shared across the datasets.
+
+The first label set contains \emph{4 families}: benign, DoS/DDoS, reconnaissance and ARP spoofing. The second contains \emph{10 techniques}: benign, SYN, TCP, UDP and ICMP floods, ARP spoofing, OS scan, ping sweep, port scan and vulnerability scan. DoS and DDoS are treated as a single category because they cannot be distinguished at the individual flow level~\cite{aegisguard2025}. Any rows belonging to classes outside the selected label set are removed from both the training and test data.
+
+\subsection{Diagnosing feature shift}
+To identify differences between the source and target datasets, we calculate the two-sample Kolmogorov--Smirnov (KS) statistic~\cite{massey1951ks} for each feature. The calculation uses 20,000 unlabelled training rows from each dataset:
+
+\begin{equation}
+D_j=\sup_x\bigl|\hat F^{\mathcal S}_j(x)-\hat F^{\mathcal T}_j(x)\bigr|,
+\label{eq:ks}
+\end{equation}
+
+where $\hat F$ represents the empirical distribution function of feature $j$. A value of $D_j=0$ indicates that the two marginal distributions are identical, whereas a value of $D_j=1$ indicates complete separation between them.
+
+We also use a multivariate approach to examine whether the datasets can be distinguished based on their features. For this purpose, we train a \emph{domain classifier} using LightGBM to predict whether a row comes from the source dataset $\mathcal S$ or the target dataset $\mathcal T$. The classifier is trained on 100,000 unlabelled rows per dataset, and its performance is measured using three-fold cross-validated AUC. An AUC of 0.5 indicates that the classifier cannot reliably distinguish between the datasets, while an AUC of 1.0 indicates that it can correctly distinguish every row by its dataset of origin.
+
+\subsection{Proposed stable-feature selection}
+\textbf{Stable-feature selection.} The proposed method uses the KS statistic from Eq.~\ref{eq:ks} to identify features with similar distributions across the source and target datasets. We calculate $D_j$ using unlabelled training rows from both datasets and retain only those features for which $D_j<\tau$. The detector is then trained on labelled source data using this reduced feature set.
+
+We set the threshold to $\tau=0.25$ before examining any target evaluation results. Its sensitivity to different threshold values is examined in Section~\ref{sec:ablation}. Since the method uses only unlabelled target data, it does not require target labels or introduce additional model-training stages.
+
+\subsection{Compared label-free methods}
+
+\textbf{Per-dataset scaling.} This method applies a quantile transformation to each dataset independently, using its own unlabelled rows to map feature values to $[0,1]$. The purpose is to reduce differences in feature scales between the source and target datasets.
+
+\textbf{CORAL}~\cite{sun2016coral} adjusts the source feature representation to better match the covariance structure of the target dataset. The transformation is defined as:
+
+\begin{equation}
+\tilde{\mathbf x}_s=(\mathbf x_s-\boldsymbol\mu_s)\,C_s^{-1/2}C_t^{1/2}+\boldsymbol\mu_t,
+\label{eq:coral}
+\end{equation}
+
+where $C_s$ and $C_t$ represent the source and target covariance matrices, respectively, with the identity matrix added as described in~\cite{sun2016coral}.
+
+\textbf{Importance weighting}~\cite{bickel2009discriminative} gives different weights to source training samples according to how likely they are to belong to the target rather than the source distribution. The weights are calculated as:
+
+\begin{equation}
+w(\mathbf x)=\frac{p(t\mid\mathbf x)}{p(s\mid\mathbf x)}\cdot\frac{n_s}{n_t},
+\label{eq:iw}
+\end{equation}
+
+where the probabilities are estimated using a logistic-regression domain classifier. To avoid extreme weights, the values are clipped to $[0.1,10]$ and normalised to have a mean of~1.
+
+\textbf{DANN}~\cite{ganin2016dann} uses adversarial training to learn feature representations that reduce the differences between source and target domains. It consists of a neural feature extractor, a label prediction head trained on source samples, and a domain prediction head connected through a gradient-reversal layer. Both source and target samples are used to train the domain head. This setup encourages the feature extractor to learn representations that make the two datasets difficult to distinguish. The term ``NN'' refers to the same network without the domain prediction head.
+
+\textbf{Multivariate refinement.} Since the KS statistic evaluates each feature independently, it may not capture differences that arise from combinations of features. To examine this issue, we also evaluate a second label-free selection step based on the domain classifier. The classifier is trained repeatedly, and the feature with the highest gain is removed at each step. This process continues until the domain classifier's AUC reaches a threshold of 0.9, 0.8 or 0.7, while retaining at least 8 features.
+
+\textbf{Self-training.} This approach uses confident predictions on unlabelled target samples to expand the training data. Target rows with prediction confidence of at least $\geq 0.9$ are assigned pseudo-labels and added to the training set. The model is then retrained for two rounds. We also evaluate a cluster-based variant that first divides target rows into 100 clusters using k-means. Each cluster is assigned its majority predicted label only when at least 60\% of its rows agree on that label.
+
+
+
+%% ================================================================ IV
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Datasets and preprocessing}
+The datasets used in this study are summarised in Table~\ref{tab:data}. CIC-IoT~2023 (A) and the Wi-Fi/MQTT portion of CIC-IoMT~2024 (B) were generated using the same packet-window feature extractor and share 39 feature names. However, the \texttt{Duration} column in dataset B represents the time-to-live field, so it is mapped to the corresponding feature name used in dataset A.
+
+CIC IoT-DIAD~2024 (C) uses CICFlowMeter~\cite{cicflowmeter} to extract bidirectional flow features, resulting in 84 features. To make this dataset comparable with the others, we map its features to the canonical feature names based on their meanings. For example, \texttt{Number} is mapped to the sum of forward and backward packets, while \texttt{IAT} is mapped to Flow IAT Mean. The complete feature mapping is provided in the code README. Overall, 36 of the 39 canonical features have a corresponding feature in dataset C.
+
+We selected datasets from the same institute to begin with relatively favourable conditions for cross-dataset transfer. In particular, using data from the same laboratory, with consistent feature naming and the same extractor for datasets A and B, reduces some of the differences that may otherwise affect the results. Following the approach used in Phase~1, we read the first 20,000 rows from each CSV file and remove exact duplicates. This also removes any test rows that are identical to training rows, including 167 duplicate rows in dataset B.
+
+Dataset B provides an official training and testing split, whereas datasets A and C are divided into 80/20 training and testing sets using stratification for each random seed. For dataset C, five of the 62 downloaded files contained unreadable columns and were excluded. Its reconnaissance family contains vulnerability scans only.
+
+We also include TON\_IoT (D)~\cite{moustafa2021toniot,booij2021toniot}, which was collected by a different research laboratory at UNSW Canberra. Unlike the CIC datasets, TON\_IoT contains Zeek connection records. We identified 21 features that could be mapped to our canonical representation, including protocol and service indicators, packet and byte counts, bytes per packet, traffic rate, inter-arrival time and header bytes. The selected records cover normal traffic, DoS, DDoS, scanning and MITM attacks. We removed 57\% of the records as exact duplicates. The MITM attacks in TON\_IoT were generated using Ettercap and include ARP spoofing~\cite{moustafa2021toniot}; therefore, they are assigned to the ARP-spoofing family. Since its available labels do not support the ten-technique classification task, dataset D is used only for the four-family evaluation.
+
+\begin{table}[!t]
+\caption{Datasets after duplicate removal}
+\label{tab:data}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+ & Dataset & Rows & Classes & Extractor \\
+\midrule
+A & CIC-IoT 2023~\cite{neto2023ciciot} & 891{,}594 & 28 & CIC (packets) \\
+B & CIC-IoMT 2024~\cite{dadkhah2024ciciomt} & 631k\,/\,160k$^{\dagger}$ & 13 & CIC (packets) \\
+C & CIC IoT-DIAD 2024~\cite{diad2024} & 593{,}421 & 6$^{\ddagger}$ & CICFlowMeter \\
+D & TON\_IoT (UNSW)~\cite{moustafa2021toniot} & 48{,}214 & 5$^{\ddagger}$ & Zeek \\
+\bottomrule
+\multicolumn{5}{@{}l}{\scriptsize $^{\dagger}$official train/test split (631{,}148 / 159{,}901 rows).}\\
+\multicolumn{5}{@{}l}{\scriptsize $^{\ddagger}$only families shared with A and B were downloaded.}
+\end{tabular}
+\end{table}
+
+\subsection{Baselines and learners}
+We evaluate the full AegisGuard pipeline, the lean LightGBM model without adaptation, and the four label-free methods described in Section~\ref{sec:method}. In addition to the five tree-based models used by AegisGuard, we train five other learners: Decision Tree, Logistic Regression, k-nearest neighbours (k-NN, $k=5$), Gaussian Naive Bayes and a two-layer multilayer perceptron (MLP) with 128 and 64 units and early stopping. These models are implemented using scikit-learn~\cite{pedregosa2011sklearn}.
+
+To manage computational requirements, Logistic Regression and the MLP are trained on at most 150,000 stratified training rows, while k-NN uses at most 50,000 rows. We also evaluate NN and DANN using a 128--64 feature extractor, a linear label prediction head and a 64-unit domain head. Both networks are trained in PyTorch with the Adam optimiser, a learning rate of $10^{-3}$, a batch size of 512 and 15 epochs. Training uses at most 200,000 source rows, and DANN follows the gradient-reversal weight schedule described in~\cite{ganin2016dann}.
+
+\subsection{Evaluation metrics and statistical tests}
+We use the Matthews correlation coefficient (MCC)~\cite{chicco2020mcc} as the primary evaluation metric. MCC is particularly useful for imbalanced datasets because it provides a balanced measure of prediction quality and has a value of 0 for chance-level prediction. We also report accuracy, macro F1 and the benign false-alarm rate (FAR), which measures the proportion of benign flows incorrectly classified as attacks.
+
+Each experiment is repeated using three random seeds: 42, 7 and 123. Results are reported as the mean $\pm$ standard deviation across these runs. For paired comparisons, we use the Wilcoxon signed-rank test~\cite{wilcoxon1945}. In the B$\to$A evaluation, the training rows remain the same across all three seeds because dataset B provides an official training and testing split. Therefore, the variation in these results reflects model randomness rather than changes in the training data.
+
+\subsection{Implementation details}
+All experiments are executed through a single Python package on a laptop, with XGBoost and CatBoost configured to use the GPU. Each experiment is assigned a unique key, and its results are saved once the run is completed. This allows interrupted experiments to resume without repeating runs that have already finished. A single script uses the saved results to regenerate every table and figure in the paper.
+
+For model selection, validation data is always taken from the source training split. Target data is not used to make training decisions, tune hyperparameters or select models.
+
+
+%% ================================================================ V
+
+\section{Results and Evaluation}
+\label{sec:results}
+
+\subsection{RQ1: AegisGuard collapses on a new network}
+
+The results within each dataset are strong. Using the fine-grained labels, the full AegisGuard model achieves an MCC of 97.1 on dataset A (28 classes) and 95.2 on dataset B (13 classes). The simpler LightGBM model performs slightly better, reaching 97.6 and 95.4, respectively. Training a single model on both datasets, covering 31 classes, also produces strong results: it achieves an MCC of 97.6 on A and 95.2 on B. This suggests that one detector can successfully cover the attacks present in both datasets when evaluated within the same data environment.
+
+However, the results change considerably when the models are tested across datasets (Table~\ref{tab:main}). At the four-family level, AegisGuard's MCC drops from 90.7 to $-25.9$ for A$\to$B and from 92.0 to 4.5 for B$\to$A. The simpler LightGBM model shows a similar pattern, with MCC values of $-27.2$ and $-13.6$, respectively. A negative MCC indicates that the predictions perform worse than random chance.
+
+The binary benign-versus-attack results help explain why this failure may not be obvious from accuracy alone. Accuracy remains relatively high at 83.9\% for A$\to$B and 96.4\% for B$\to$A because most flows in the test sets belong to attack classes. However, the benign false-alarm rates are 95.1\% and 94.2\%, respectively. In practical terms, this means that almost every normal network flow would trigger an alert. At the ten-technique level, the performance drop also depends on the transfer direction: MCC falls from 97.7 to $-3.0$ for A$\to$B, while it decreases from 93.6 to 85.8 for B$\to$A.
+
+\noindent\textbf{Answer to RQ1:} \emph{Although a detector achieves an MCC above 0.90 within its training dataset, its performance can fall to or below chance when evaluated on another network from the same lab. Accuracy alone can hide this failure.}
+
+
+\subsection{RQ2: Same name, different meaning}
+
+Our analysis identifies 12 out of the 39 shared features with $D_j\ge0.25$. These features are \texttt{Header\_Length}, \texttt{IAT}, \texttt{Number}, \texttt{Tot sum}, \texttt{Min}, \texttt{Tot size}, \texttt{AVG}, \texttt{Max}, \texttt{Rate}, \texttt{Variance}, \texttt{ack\_count} and \texttt{rst\_count}. The differences are not simply small changes in their values. Instead, the features often represent very different quantities across the datasets.
+
+For example, \texttt{Number}, which represents the number of packets in the extraction window, reaches 100 for flood traffic in dataset A but is approximately 9.5 across all traffic in dataset B. Similarly, \texttt{Header\_Length} ranges from 20--30 in A but from 6.4 thousand to 1.7 million in B. The \texttt{IAT} values are close to 0 in A but approximately $8.5\times10^{7}$ in B, while \texttt{Variance} is in the thousands in A and between 0 and 1 in B.
+
+The SHAP analysis supports this observation (Fig.~\ref{fig:shap}). Although these shifted features account for only 12 of the 39 shared features, they contribute 74--75\% of the absolute SHAP values of the all-feature LightGBM model on source rows and 87--90\% on target rows. The \texttt{Number} feature alone accounts for 42\% of the attribution in the A$\to$B setting.
+
+These differences cannot be explained only by the datasets containing different attack types. Even when the comparison is performed within individual attack families, all 12 features still show differences in at least three of the four families, and eight differ across all four. The same pattern also appears in benign traffic: \texttt{Number} has values of 10 and 5.5, while \texttt{Header\_Length} has values of 30 and 152{,}000. Across all four datasets, every feature that differs in the overall comparison also differs within at least half of the shared attack families.
+
+This suggests that the model has learned to identify flood traffic using a property of dataset A's extraction window rather than a property that remains consistent across networks. That property does not exist in the same form in dataset B. A domain classifier further confirms the difference between the datasets, separating every pair with an AUC of 1.000.
+
+\noindent\textbf{Answer to RQ2:} \emph{The transfer failure is strongly associated with 12 shared features that retain the same names but represent different quantities across datasets. Together, these features account for approximately three quarters of the model's decision attribution.}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.72\columnwidth]{figures/fig_shap.png}
+\caption{Top-10 features by share of absolute SHAP values (LightGBM, A$\to$B, 4 families, seed 42): red =
+shifted feature (KS $\ge0.25$).}
+\label{fig:shap}
+\end{figure}
+
+
+\subsection{RQ3: Label-free methods}
+
+Table~\ref{tab:main} presents the results of the label-free adaptation methods. Stable-feature selection retains 27 of the 39 shared features and produces clear improvements in cross-dataset performance. For the four-family task, MCC increases from $-27.2$ to 53.1 in the A$\to$B direction. At the ten-technique level, it improves from $-3.0$ to 61.8 for A$\to$B and from 85.8 to 89.9 for B$\to$A. These improvements are also consistent across seeds, with relatively small standard deviations.
+
+Stable-feature selection also outperforms CORAL and importance weighting in all 12 setting-by-seed comparisons. The corresponding statistical test gives $p=4.9\times10^{-4}$, which is the smallest possible value for 12 paired comparisons (Table~\ref{tab:stats}).
+
+The limitations of the two established methods are consistent with the feature differences discussed in RQ2. Importance weighting relies on finding source samples that resemble the target data. However, the datasets are completely separable by a domain classifier (AUC 1.000), meaning that the method cannot identify suitable source samples to assign higher weights to. As a result, its performance remains similar to the model without adaptation.
+
+CORAL attempts to align the means and covariances of the source and target feature distributions. However, this alignment cannot correct a feature that represents a different quantity in each dataset. In the A$\to$B four-family setting, CORAL predicts only a single class and achieves an MCC of 0.0.
+
+Per-dataset scaling provides a strong baseline and achieves the best result for B$\to$A on the four-family task, with an MCC of 48.6 compared with 35.0. However, combining this scaling approach with stable-feature selection reduces MCC in three of the four settings (Section~\ref{sec:ablation}).
+
+The deep adaptation baseline also provides useful results, but it does not eliminate the need for feature selection. Across all six transfer directions and both label sets, DANN performs better than the same network without adaptation in 25 of 36 paired comparisons. Its median improvement is 9.5 points ($p=9.3\times10^{-4}$). Adding stable features to DANN provides further improvements in 27 of 36 comparisons, with a median gain of 18.3 points ($p=1.6\times10^{-4}$).
+
+When comparing DANN with stable features against LightGBM with stable features, neither method shows a statistically significant advantage. Each performs better in 18 of the 36 paired comparisons ($p=0.77$). DANN achieves the best A$\to$B result for the ten-technique task, reaching 70.2. However, its performance varies considerably across seeds, with changes of up to $\pm33$. In comparison, the tree-based model remains much more stable, with standard deviations between $\pm0.4$ and $\pm2.0$.
+
+We also tested different domain-loss weights ($\times0.3$ and $\times3$) and a longer training period of 30 epochs. These changes do not alter the overall finding. Even when selecting the best DANN configuration for each case using target labels, it outperforms LightGBM with stable features only for the A$\to$B technique-level task, achieving 71.6 compared with 61.8.
+
+The class-level results show that stable features do not improve every attack type equally. Flood attacks transfer particularly well, with F1 scores of 0.99 for ICMP, 1.00 for TCP and 0.96 for UDP floods in the A$\to$B direction. Other attack types transfer less reliably: SYN floods achieve 0.29, port scans 0.64, ARP spoofing 0.37 and benign traffic 0.42. OS scans, ping sweeps and vulnerability scans show almost no successful transfer, with F1 scores of $\le0.09$. This difference suggests that volume-based attacks share similar traffic patterns across networks, while quieter attacks and normal traffic are more dependent on the network from which they originate.
+
+\noindent\textbf{Answer to RQ3:} \emph{Selecting stable features from unlabelled data recovers part of the cross-dataset performance and consistently outperforms CORAL and importance weighting in paired comparisons. Flood attacks transfer well, while scanning attacks remain difficult to transfer.}
+
+
+\begin{table}[!t]
+\caption{Cross-dataset MCC (\%) of label-free methods (mean $\pm$ s.d., three seeds). Last row: in-dataset
+MCC of the source model for reference.}
+\label{tab:main}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{4 families} & \multicolumn{2}{c}{10 techniques} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Method & A$\to$B & B$\to$A & A$\to$B & B$\to$A \\
+\midrule
+AegisGuard (full)        & $-25.9$\pmv{1.5} & 4.5\pmv{2.4}    & 26.5\pmv{19.3} & 56.6\pmv{4.5} \\
+LightGBM, all features   & $-27.2$\pmv{3.0} & $-13.6$\pmv{24.3} & $-3.0$\pmv{2.9} & 85.8\pmv{2.4} \\
+CORAL~\cite{sun2016coral} & 0.0\pmv{0.0}    & 6.1\pmv{4.8}    & 44.6\pmv{0.3}  & 62.6\pmv{3.5} \\
+Imp.\ weighting~\cite{bickel2009discriminative} & $-28.5$\pmv{9.5} & $-13.9$\pmv{21.0} & $-1.0$\pmv{0.6} & 84.9\pmv{3.7} \\
+Per-dataset scaling      & 45.6\pmv{3.0}    & \textbf{48.6}\pmv{0.8} & 60.8\pmv{0.3} & 80.5\pmv{0.2} \\
+DANN~\cite{ganin2016dann} & 35.2\pmv{12.0} & 9.8\pmv{18.4}  & 39.5\pmv{33.0} & 41.0\pmv{28.0} \\
+DANN + stable features   & 32.0\pmv{17.0}  & 26.7\pmv{13.5} & \textbf{70.2}\pmv{3.5} & 79.5\pmv{17.0} \\
+\textbf{Stable features (ours)} & \textbf{53.1}\pmv{0.4} & 35.0\pmv{1.1} & 61.8\pmv{2.0} & \textbf{89.9}\pmv{0.7} \\
+\midrule
+In-dataset (source)      & 91.3\pmv{0.2}    & 92.4\pmv{0.1}   & 97.7\pmv{0.0}  & 93.6\pmv{0.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table}[!t]
+\caption{Wilcoxon signed-rank tests on paired cross-dataset MCC (``Better'': pairs where the first method is higher).
+All conclusions hold after Holm correction over all 21 tests of the paper (largest adjusted $p$ of a significant test: 0.023).}
+\label{tab:stats}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Stable features vs. & Pairs & Better & Median $\Delta$ & $p$ \\
+\midrule
+All features, 10 learners (A, B) & 120 & 117 & $+39.6$ & $5.4\times10^{-21}$ \\
+No adaptation (LightGBM)         & 12  & 12  & $+62.9$ & $4.9\times10^{-4}$ \\
+CORAL                            & 12  & 12  & $+27.4$ & $4.9\times10^{-4}$ \\
+Importance weighting             & 12  & 12  & $+61.7$ & $4.9\times10^{-4}$ \\
+All common features (with C)     & 42  & 36  & $+7.0$  & $2.7\times10^{-6}$ \\
+CORAL (with C)                   & 24  & 18  & --      & $6.5\times10^{-4}$ \\
+\midrule
+DANN vs.\ NN (all directions)    & 36  & 25  & $+9.5$  & $9.3\times10^{-4}$ \\
+DANN+stable vs.\ DANN            & 36  & 27  & $+18.3$ & $1.6\times10^{-4}$ \\
+LightGBM+stable vs.\ DANN+stable & 36  & 18  & $+0.9$  & $0.77$ \\
+Refinement AUC$\le$0.9 vs.\ KS only & 36 & 26 & $+1.9$ & $0.21$ \\
+Refinement AUC$\le$0.8 vs.\ KS only & 36 & 9  & $-6.9$ & $7.2\times10^{-5}$ \\
+Stable vs.\ all common (with D)  & 24  & 4   & $-15.5$ & $2.1\times10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{RQ4: Ten learners, a third dataset, labels and data size}
+
+\textbf{Ten learners.} The results across ten different learners show that the problem is not limited to AegisGuard or LightGBM. When all features are used, every learner experiences a major performance drop during cross-dataset evaluation (Table~\ref{tab:learners}). The best cross-dataset MCC is only 28.5, achieved by Logistic Regression in the A$\to$B direction, compared with in-dataset MCC values ranging from 66 to 91.
+
+Stable-feature selection improves 117 of the 120 learner-by-seed-by-setting comparisons, with a median improvement of 39.6 points ($p=5.4\times10^{-21}$). The extent of this improvement depends on the learner type. With all features, linear and distance-based learners are affected less because they are less likely to rely on a single threshold, such as \texttt{Number}$\,=100$. After stable-feature selection, tree-based learners benefit the most. A single Decision Tree, for example, reaches an MCC of 68.9 in the A$\to$B direction.
+
+The soft-voting ensemble does not outperform the best individual learner. Overall, these results indicate that the performance collapse is mainly related to the data itself rather than to a particular model architecture such as LightGBM or AegisGuard.
+
+\begin{table}[!t]
+\caption{Ten learners on the 4 families: in-dataset MCC on A and cross-dataset MCC (\%) with all features
+$\to$ stable features (mean over three seeds)}
+\label{tab:learners}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Learner & In-dataset A & A$\to$B & B$\to$A \\
+\midrule
+Random Forest        & 90.9 & $-7.0\to53.5$  & $3.6\to38.7$ \\
+Extra Trees          & 90.1 & $15.1\to52.7$  & $8.1\to37.8$ \\
+LightGBM             & 91.3 & $-27.2\to53.1$ & $-13.6\to35.0$ \\
+XGBoost              & 91.4 & $-26.1\to52.2$ & $2.0\to35.6$ \\
+CatBoost             & 91.3 & $-9.6\to51.7$  & $-12.2\to33.7$ \\
+Decision Tree        & 87.2 & $-30.1\to\mathbf{68.9}$ & $-14.9\to28.0$ \\
+Logistic Regression  & 86.2 & $28.5\to34.7$  & $21.9\to21.6$ \\
+k-NN                 & 85.6 & $22.0\to51.9$  & $5.4\to16.4$ \\
+Naive Bayes          & 65.8 & $0.6\to16.8$   & $2.4\to10.4$ \\
+MLP                  & 87.5 & $8.7\to38.6$   & $-3.2\to18.8$ \\
+Soft-vote ensemble   & 91.1 & $3.4\to53.3$   & $-5.7\to33.1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\textbf{Remaining shift.} Stable-feature selection removes the most damaging feature differences, but some distribution shift remains. The domain classifier can still distinguish datasets A and B with an AUC of 0.963. The corresponding AUC values for A--C, B--C, A--D, B--D and C--D are 0.986, 0.959, 0.833, 0.768 and 0.878, respectively.
+
+This remaining difference occurs because features that appear stable when examined individually may still behave differently when considered together. Among the 27 selected stable features, eight still differ within at least half of the attack families. Their overall distributions appear similar partly because differences in class composition compensate for one another.
+
+Removing these additional features does not improve the results. Applying the KS test within pseudo-label classes, while still avoiding target labels, actually reduces MCC: 12 comparisons improve, while 22 become worse ($p=0.005$). Even using the true target labels provides no significant gain ($p=0.17$), because the protocol and flag features being removed also contain useful information for distinguishing attack classes. This remaining distribution shift helps explain why cross-dataset MCC recovers to approximately 53 rather than reaching the in-dataset value of 91.
+
+
+\textbf{Third dataset with a different extractor.} Dataset C achieves an MCC of 75.1 on the four-family task and 74.3 on the ten-technique task when evaluated independently. However, comparisons between C and the other datasets show that only protocol, flag-share and port-indicator features remain stable. Depending on the dataset pair, only 23--26 of the 36 features remain stable. All packet-size and timing features are removed, while the domain classifier continues to achieve an AUC between 0.96 and 0.99.
+
+The results in Table~\ref{tab:diad} show that stable-feature selection still performs better than using all common features in 36 of 42 comparisons ($p=2.7\times10^{-6}$). It also outperforms CORAL in 18 of 24 comparisons ($p=6.5\times10^{-4}$). Some improvements are particularly large when C is used as the source dataset. For example, in the ten-technique C$\to$A setting, MCC increases from 28.5 to 76.9.
+
+However, the four-family task remains difficult: every method fails in every transfer direction, and no method achieves an MCC above 22.4 when C is the target dataset. Combining two training datasets also does not necessarily improve performance. For example, training on B+C and testing on A reaches 78.7, which is still below the 89.9 achieved by using B alone.
+
+\textbf{Fourth dataset from another lab.} When evaluated independently, TON\_IoT achieves an MCC of 95.8 using the 21 mapped features. This confirms that these features contain useful information for identifying attacks within TON\_IoT. However, when TON\_IoT is compared with the CIC datasets, only protocol and service indicators remain stable. Depending on the dataset pair, just 13--15 of the 21 features are retained. All count, size and timing features are removed.
+
+Using only these remaining indicators also reduces TON\_IoT's in-dataset MCC to 32.5. As a result, stable-feature selection reduces cross-dataset MCC in 20 of the 24 comparisons ($p=2.1\times10^{-4}$; Table~\ref{tab:diad}). Most methods perform close to chance in the majority of transfer directions. The best result is achieved by using all common features for TON\_IoT$\to$B, with an MCC of 48.1.
+
+These findings confirm the limitations of transferring models between datasets collected using different feature extractors. Stable-feature selection depends on having shared features that continue to represent the underlying attack behaviour. When datasets come from different extraction pipelines, very few features may satisfy this requirement.
+
+\begin{table}[!t]
+\caption{Transfer with datasets from other extractors (C = CIC IoT-DIAD 2024, D = TON\_IoT): cross-dataset MCC
+(\%) of LightGBM with all common features $\to$ stable features (mean over three seeds; --: not available)}
+\label{tab:diad}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Train$\to$Test & 4 families & 10 techniques \\
+\midrule
+A$\to$C   & $0.1\to6.1$    & $17.1\to14.5$ \\
+B$\to$C   & $6.1\to-2.8$   & $20.5\to22.4$ \\
+C$\to$A   & $2.6\to17.8$   & $28.5\to\mathbf{76.9}$ \\
+C$\to$B   & $-0.9\to8.6$   & $47.9\to55.8$ \\
+A+B$\to$C & $-1.4\to3.9$   & $20.3\to22.8$ \\
+A+C$\to$B & $12.0\to22.2$  & $26.9\to38.4$ \\
+B+C$\to$A & $6.0\to24.9$   & $21.7\to78.7$ \\
+\midrule
+A$\to$D   & $3.6\to-7.1$   & -- \\
+B$\to$D   & $16.1\to-13.1$ & -- \\
+C$\to$D   & $5.5\to-5.3$   & -- \\
+D$\to$A   & $-7.1\to-33.8$ & -- \\
+D$\to$B   & $\mathbf{48.1}\to-10.3$ & -- \\
+D$\to$C   & $-5.2\to7.5$   & -- \\
+A+B$\to$D & $12.6\to-8.5$  & -- \\
+A+B+C$\to$D & $1.8\to-0.3$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\textbf{Few labels and more data.} A small amount of labelled target data has a substantial effect on transfer performance. Adding just 1\% of the labelled target training data increases MCC to 89.2 for A$\to$B and 86.1 for B$\to$A on the four-family task. Interestingly, a model trained using that 1\% of target data alone already achieves MCC values of 91.5 and 86.8, respectively.
+
+In contrast, increasing the amount of source training data does not solve the transfer problem. When the source data is increased from 5\% to 100\%, in-dataset MCC changes by no more than two points, but cross-dataset performance does not improve. With all features, A$\to$B MCC actually decreases from $-15.8$ to $-27.2$. When stable features are used, the MCC remains between 52 and 53 across all training sizes.
+
+\noindent\textbf{Answer to RQ4:} \emph{The performance collapse and the benefits of stable-feature selection are observed across all ten learners and different training sizes. However, these benefits do not consistently extend across different feature extractors, as confirmed by the dataset collected in another lab. In that setting, labelled target data is the only approach that provides reliable recovery.}
+
+%% ================================================================ VI
+
+\section{Comparison with the Base Paper}
+\label{sec:compare}
+
+Table~\ref{tab:compare} presents a comparison between this study and the original AegisGuard paper~\cite{aegisguard2025}. However, the in-dataset results should be interpreted carefully because the evaluation settings are not directly comparable. The base paper does not specify how many classes were included in its reported accuracy or explain how duplicate records were handled. During Phase~1 of our study, we found that 29\% of the loaded rows were exact duplicates. When these duplicates appear across training and testing splits, they can increase accuracy by 0.76 percentage points.
+
+For this reason, our in-dataset accuracy of 97.49\% across 28 classes provides a more conservative estimate under our evaluation setup. The main difference between the two studies is the cross-dataset evaluation. This experiment was not reported in the original AegisGuard paper, and our evaluation shows that its pipeline performs below chance when transferred to a different dataset.
+
+We also compared the computational cost of AegisGuard with a single LightGBM model that achieves similar accuracy. AegisGuard requires 1.17 minutes of training per run, compared with 0.44 minutes for LightGBM. Its inference time is also higher, taking 193 ms per 10,000 flows compared with 109 ms for LightGBM.
+
+\begin{table}[!t]
+\caption{AegisGuard as reported in the base paper and as evaluated in this work}
+\label{tab:compare}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L{2.2cm}YY@{}}
+\toprule
+ & AegisGuard~\cite{aegisguard2025} & This work \\
+\midrule
+In-dataset result & about 99.7\% accuracy (classes not stated) & 97.49\% accuracy, 28 classes (Phase 1); MCC 97.1 \\
+Duplicates & not discussed & removed (29\% of rows) \\
+Cross-dataset & not evaluated & MCC $-25.9$ (A$\to$B), 4.5 (B$\to$A) \\
+Datasets & evaluated separately & 4 from two labs, aligned; 12 directions + 5 multi-source \\
+Learners & 5 trees + soft voting & 10 learners, soft voting, DANN \\
+Repeats, tests & not reported & 3 seeds, Wilcoxon tests \\
+Code & no release reported & released, seeded, resumable \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%% ================================================================ VII
+
+\section{Ablation Study}
+\label{sec:ablation}
+
+\textbf{Effect of individual AegisGuard stages under dataset shift.}
+We first examined whether the balancing, feature selection and ensemble stages of AegisGuard contribute to its cross-dataset performance. Removing any of these stages had little effect on A$\to$B transfer, with MCC values remaining between $-27.5$ and $-25.2$. For B$\to$A, removing the balancing stage reduced MCC from 4.5 to $-10.4$. However, all variants remained close to chance-level performance. We also compared the full pipeline with a single LightGBM model. Both achieved similar in-dataset performance, but LightGBM required considerably less prediction time, taking 94--112 ms per 10,000 flows compared with 176--201 ms for the full pipeline.
+
+\textbf{Combining stable features with scaling and self-training.}
+We next investigated whether additional adaptation techniques could improve the performance of the selected stable features. Applying per-dataset scaling actually reduced A$\to$B MCC from 53.1 to 26.6. Importance weighting provided no measurable benefit ($p=0.91$). We also tested self-training using confident pseudo-labels. This improved one setting, increasing A$\to$B performance for techniques from 61.8 to 71.0. However, cluster-smoothed pseudo-labels reduced B$\to$A performance for families from 35.0 to 9.7. This behaviour appears to be related to the composition of the selected target samples: confident predictions were concentrated almost entirely among DoS/DDoS and reconnaissance flows.
+
+\textbf{Multivariate refinement of stable features.}
+We further investigated whether feature removal based on a domain classifier could improve the selected feature set. Features were progressively removed until the classifier's AUC reached $\leq 0.9$, leaving between 17 and 22 features. Across 36 comparisons, 26 showed an improvement, with a median MCC gain of 1.9 points. However, the overall improvement was not statistically significant ($p=0.21$). The method produced clear gains in some settings, including A$\to$B techniques (61.8 to 70.1) and C$\to$B techniques (55.8 to 68.4). In contrast, performance dropped sharply for C$\to$A techniques, where MCC fell from 76.9 to 4.7.
+
+Using stricter AUC thresholds of $\leq 0.8$ or $\leq 0.7$ made the results significantly worse, with a median MCC reduction of 6.9 points ($p<10^{-3}$). Starting with all features rather than the KS-stable feature set also produced poorer results. An examination of the feature removal sequence helps explain this behaviour. For C$\to$A transfer, the domain classifier initially removed \texttt{TCP}, \texttt{ICMP}, \texttt{Protocol Type} and the SYN-related features. These differences are largely associated with the attack composition of the datasets: dataset C is dominated by UDP and ICMP floods. Therefore, the observed distributional differences do not necessarily indicate that the features have changed meaning. A domain classifier trained on unlabelled data cannot distinguish between changes in feature meaning and changes in class proportions. As a result, reducing domain separability may also remove features that are important for identifying attacks.
+
+\textbf{Sensitivity to the KS threshold.}
+Finally, we examined how the KS threshold ($\tau$) affects feature selection by varying it from 0.10 to 0.50. Thresholds between 0.15 and 0.30 consistently outperformed no adaptation, CORAL and importance weighting across all four settings. At the lower end, a threshold of 0.10 retained only 14 features and removed useful information. At the other end, thresholds of 0.40 and above retained 30 features, including features with substantial distributional shifts. The choice of threshold had the greatest effect on A$\to$B transfer. In particular, $\tau=0.20$ achieved an MCC of 71.3, compared with 53.1 at $\tau=0.25$, partly because it also excluded \texttt{UDP} and \texttt{syn\_count}. Despite this difference, we retain $\tau=0.25$ because it was selected in advance. Choosing a threshold based on these target-label results would introduce information that would not be available in a label-free setting.
+
+
+
+%% ================================================================ VIII
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why the results come out this way}
+In-dataset evaluation rewards any feature that separates the classes in one recording, including artefacts of
+the extraction window, and a tree model has no reason to look further once it finds one (\texttt{Number}$\,=100$
+for floods carries 42\% of the decision). On a new network the artefact is absent and the rule fires on the wrong
+traffic. Floods stay recognisable through protocol and flags, which are recorded the same way everywhere, while
+scans and spoofing differ in timing and size, exactly the features whose meaning changes. With other extractors
+(CICFlowMeter flows, Zeek connections) even size and timing are computed over different units, so only protocol
+information is shared, and it is not enough to separate the families. Lower separability is not a goal in itself:
+a domain classifier also reacts to different attack mixes, so features should be removed because their meaning
+changes, not merely because they differ.
+
+\subsection{Implications}
+In-dataset accuracy is not evidence that a detector will work on another network: evaluations should include a
+cross-dataset test, MCC and repeated seeds. Without target labels,
+dropping features whose distribution differs is free and helped in most settings (36 of 42 pairs even across
+extractors); with labels, about 1\% of the new network's traffic recovers most of the in-dataset performance; and
+one LightGBM is as good as the five-model ensemble and faster.
+
+\subsection{Were the research gaps and objectives met?}
+Phase~1 named cross-dataset generalisation and rare stealthy attacks as the main open problems. The first is
+measured, explained and partly solved here; the objective of closing the gap without labels is met only between
+datasets that share a feature extractor. The second is confirmed: stealthy attacks also transfer worst.
+
+%% ================================================================ X
+\section{Limitations and Threats to Validity}
+\label{sec:limits}
+\emph{Internal:} we use the first 20,000 rows of each file; with 20,000 random rows per file the stable set is
+almost unchanged (Jaccard 0.96) and stable features again beat all features in 12 of 12 cases ($p<0.001$), but
+A$\to$B (4 families) drops from 53.1 to 40.1 and B$\to$A rises from 35.0 to 41.9, so single values carry
+about $\pm$10 points of sampling uncertainty; the KS
+threshold is fixed by hand and A$\to$B results depend on it; for C, five files were skipped and reconnaissance
+contains vulnerability scans only. \emph{External:} three of the four datasets come from one institute; TON\_IoT adds another lab but only for the
+4-family task; industrial protocols (e.g., Modbus) and real deployments were not tested. \emph{Construct:} DIAD
+and TON\_IoT features are mapped by meaning and some mappings are approximate (e.g., flag shares, header bytes),
+and TON\_IoT's MITM class also contains MITM techniques other than ARP spoofing.
+\emph{Statistical:} B$\to$A uses the same training rows in every seed (official split). Finally, the benign
+false-alarm rate is high even in-dataset (11.7\% on A, 22.2\% on B for the 4 families).
+
+\emph{Negative results:} self-training, k-means pseudo-labels and class-conditional KS did not help, combining
+transformations lowered MCC, two training datasets did not beat one, and no label-free method gave usable
+transfer into or out of the datasets with other extractors; on TON\_IoT, stable features were worse than
+all common features. They mark where the method stops working.
+
+
+%% ================================================================ IX
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+We evaluated the AegisGuard intrusion detection pipeline across four IoT datasets from two labs.
+Its in-dataset MCC of 0.91--0.98 falls below chance on a different network, as for nine other learners. The cause is a set of features that share a name but measure different things in each dataset,
+which the models use as shortcuts (75\% of their SHAP attribution). Keeping only features whose distributions agree on unlabelled data is a
+simple remedy that restores part of the transfer, works for every learner we tested, beats CORAL and
+importance weighting, and is on par with a domain-adversarial network, which it also improves. Removing more
+features to make the datasets indistinguishable also removes class information. It cannot bridge datasets produced by different feature extractors, where only a small
+labelled sample of the new network helps. Future work should (i) re-extract features from the raw traffic of
+all datasets with one extractor and repeat the study, (ii) include datasets from other labs and industrial
+protocols, (iii) separate changes of feature meaning from changes of class proportions when selecting features, and (iv) reduce the
+benign false-alarm rate, which is high even inside a dataset.
+
+\section*{Declarations}
+\textbf{Funding:} none. \textbf{Competing interests:} none. \textbf{Ethics:} not applicable (public datasets
+only). \textbf{Data availability:} all four datasets are public~\cite{neto2023ciciot,dadkhah2024ciciomt,diad2024,moustafa2021toniot}.
+\textbf{Code availability:} code, result tables and figures are available at \url{https://github.com/talha963/ML_Research_Paper}.
+\textbf{Author contribution:} TH: base-paper analysis, experiments, writing; AG: literature review,
+methodology, analysis; both authors approved the final manuscript.
+experiments, analysis, writing; both authors approved the final manuscript. % adjust to what each of you did
+\textbf{Use of AI tools:} the authors used Claude (Anthropic), an AI assistant, to help write and debug the
+experiment and analysis code, to check the consistency of numbers, and to draft and edit the text. All experiments
+were run by the authors, every number is generated from the saved results by the released scripts, and the authors
+reviewed the final text and take full responsibility for its content.
+
+\section*{Acknowledgment}
+The authors thank the course instructor, Ahmed Raza, for guidance throughout the project, and the Canadian
+Institute for Cybersecurity for releasing the datasets.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
