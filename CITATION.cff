@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Same Name, Different Meaning: A Cross-Dataset Evaluation of AegisGuard and Label-Free Feature Selection for IoT Intrusion Detection"
+authors:
+  - family-names: Habib
+    given-names: Talha
+  - family-names: Ghafoor
+    given-names: Abdul
+date-released: 2026-12-07
+repository-code: "https://github.com/talha963/ML_Research_Paper"
+license: MIT
