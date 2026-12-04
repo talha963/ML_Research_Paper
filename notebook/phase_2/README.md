@@ -3,19 +3,14 @@
 Group 39: Talha Habib (24I-0029), Abdul Ghafoor (24I-0118). Instructor: Ahmed Raza.
 Base paper: Abou Elasaad et al., "AegisGuard", *Sensors* 25(22):6958, 2025.
 
-## Research questions
+## Research questions (as in the paper)
 
-| | Question | Experiment |
+| | Question | Experiments |
 |---|---|---|
-| RQ1 | How much does AegisGuard lose when it is trained on one IoT network and tested on another? | E1, E2 |
-| RQ2 | Do its stages (four-step balancing, Q-score feature selection, five-model ensemble) help or hurt under this shift, compared with a lean model? | E2, E3 |
-| RQ3 | How much labelled data from the new network is needed to recover? | E4 |
-| RQ4 | Can one detector trained on both datasets recognise the attacks of both (more attack types than either dataset alone)? | E5 |
-| RQ6 | Does self-training on unlabelled traffic of the new network (confident pseudo-labels, or pseudo-labels smoothed with k-means clusters) improve further? | E7 |
-| RQ5 | Does label-free harmonisation (dropping features whose distribution differs between datasets, and scaling each dataset with its own statistics) restore transfer without any target labels? | E6 |
-| RQ8 | How does the stable-feature method compare with established label-free domain adaptation (CORAL, importance weighting), how separable are the two datasets, and how sensitive is the method to its KS threshold? | E9, E10 |
-| RQ9 | Do the findings hold for a third dataset recorded with a different feature extractor (CIC IoT-DIAD 2024, CICFlowMeter), and does training on two datasets transfer better to the third? | E11 |
-| RQ7 | Are the collapse and the stable-feature fix specific to tree ensembles, or do they hold for ten different learners (trees, linear, distance-based, probabilistic, neural network)? | E8 |
+| RQ1 | How much does AegisGuard lose when it is trained on one IoT network and tested on another, and how do its stages (balancing, feature selection, ensemble) affect this? | E1, E2, E3 |
+| RQ2 | Which features cause the loss? | E10, E16, E17 |
+| RQ3 | Can label-free methods restore transfer, and how does stable-feature selection compare with CORAL, importance weighting and DANN? | E6, E7, E9, E13, E14, E18, E19 |
+| RQ4 | Do the findings hold for ten learners, a third and a fourth dataset, a few target labels and more training data? | E4, E5, E8, E11, E12, E15, E20 |
 
 Datasets: **A = CIC-IoT 2023** (as in Phase 1) and **B = CIC-IoMT 2024**. Both were produced by the
 Canadian Institute for Cybersecurity with the same feature extractor, so the 39 features can be matched
